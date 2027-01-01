@@ -68,3 +68,19 @@ From broqdev we adopted the newer backend, separate release test task, lifecycle
 The camera uses a device-width viewport, visible height, safe-area padding, measured surface rectangle and integer drawing-buffer pixels. Subtract the surface origin from the client point, multiply by canvas size divided by the measured rectangle size, subtract the camera origin, divide by tile size and floor to select the cell. Multi-touch, displacement, pointer cancellation and inspection disarm release. Only the paired pointer release can act on the board.
 
 Retesting exposed a synthetic WebKit click after pointer release and different rounding of negative half-steps in TeaVM sight lines. The browser now suppresses the compatibility click from the board and the game uses integer ray samples. The [test report](testing.md) records the new campaign, storage, sizing and performance checks. See [credits and licensing](credits.md) for provenance.
+
+## Tactics retest
+
+Using the same loopback server, subpath, viewport, DPR, fresh contexts and 115 ms probe, the first accepted tap opens the hero picker. There is no welcome or introductory screen. The Tactics workload is smaller and its first screen is different. This comparison describes the total download and startup cost of each game. It does not isolate a compiler speedup.
+
+| Tactics, medians of 3 | Chromium 161 | WebKit 27.2 |
+| --- | ---: | ---: |
+| Title ready | 122.8 ms | 135 ms |
+| Accepted input | 190.7 ms | 197 ms |
+| Requests by first input | 17 | 19 |
+| Browser transfer estimate | 1,512,019 B | 1,515,189 B |
+| In dungeon after scripted Begin | 413.8 ms | 394 ms |
+| Movement callback interval p50 / p95 | 16.7 / 16.8 ms | 17 / 18 ms |
+| Movement draw interval p50 / p95 | 16.7 / 16.8 ms | 17 / 19 ms |
+
+The [benchmark](../tests/performance.mjs) uses the title controls to start a separate movement run with seed 42. It clears the opening room and verifies that a tap travels four tiles. The callback sample spans one second. The draw sample counts intervals between callbacks with SpriteBatch submissions during the first 600 ms. These observations cannot measure physical touch latency or display refresh. Browser request accounting varies with preloads and cached responses. The full offline installation includes 26 verified files, 2,696,395 bytes before HTTP compression.

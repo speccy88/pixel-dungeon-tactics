@@ -29,6 +29,13 @@ for k in tiles actors props icons; do
  magick "${args[@]}" -strip "$frames/$(printf %02d $((offset+i))).png"
  done
 done
-magick montage -font web/src/main/site/fonts/Jersey15-Regular.ttf "$frames"/*.png -tile 8x8 -geometry 64x64+0+0 -background none -depth 8 -strip PNG32:web/src/main/atlas/vault.png
+# South, east, northeast and north for each hero. The previous three-quarter
+# southeast art remains at 16..18. West-facing views share mirrored regions.
+for i in $(seq 0 11); do
+ magick "$D/turns.png" -crop "362x362+$((i%4*362))+$((i/4*362))" +repage \
+  -channel A -threshold 25% +channel -trim +repage -resize 62x62 \
+  -background none -gravity Center -extent 64x64 -strip "$frames/$((64+i)).png"
+done
+magick montage -font web/src/main/site/fonts/Jersey15-Regular.ttf "$frames"/*.png -tile 8x10 -geometry 64x64+0+0 -background none -depth 8 -strip PNG32:web/src/main/atlas/vault.png
 magick montage -font web/src/main/site/fonts/Jersey15-Regular.ttf "$frames"/{48..63}.png -tile 4x4 -geometry 64x64+0+0 -background none -depth 8 -strip PNG32:"$P/icons.png"
 du -h "$P"/* web/src/main/atlas/*

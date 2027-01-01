@@ -96,6 +96,7 @@ for(const [engine,device,w,h,dpr,hero] of profiles) {
     assert.equal((await state(p)).turn,moved.turn+1)
     await ctx.setOffline(false)
     assert.deepEqual(errors,[])
+    assert.deepEqual(failed,[])
     console.log(JSON.stringify({device,engine,version:browser.version(),url,expected,link,
       ...inventory,hp:moved.hp,kills:moved.kills,turnBeforeOffline:moved.turn,errors,failed}))
   } catch(e) {

@@ -18,7 +18,7 @@ final class DungeonView {
     private final Session session;
     private final SpriteBatch batch=new SpriteBatch(1800);
     private final Texture texture=new Texture(Gdx.files.internal("vault.png"));
-    private final TextureRegion[] picture=new TextureRegion[64];
+    private final TextureRegion[] picture=new TextureRegion[76], mirrored=new TextureRegion[76];
     private final TextureRegion white, glow;
     private final Texture light;
     private final Matrix4 projection=new Matrix4();
@@ -37,7 +37,11 @@ final class DungeonView {
     DungeonView(Session session) {
         this.session=session;
         texture.setFilter(Texture.TextureFilter.Nearest,Texture.TextureFilter.Nearest);
-        for (int i=0;i<64;i++) picture[i]=new TextureRegion(texture,(i%8)*64,(i/8)*64,64,64);
+        for (int i=0;i<picture.length;i++) {
+            picture[i]=new TextureRegion(texture,(i%8)*64,(i/8)*64,64,64);
+            mirrored[i]=new TextureRegion(picture[i]);
+            mirrored[i].flip(true,false);
+        }
         // A reusable radial light mask and a solid texel, used only for lighting and HUD indicators.
         Pixmap mask=new Pixmap(66,64,Pixmap.Format.RGBA8888);
         mask.setBlending(Pixmap.Blending.None);
@@ -83,6 +87,14 @@ final class DungeonView {
     }
     private void sprite(int id,float x,float y,float size,float dy,float light) {
         draw(id,x+u*(1-size)*.5f,y+u*(1-size+dy),u*size,light);
+    }
+    private void figure(int id,boolean flip,float x,float y,float size,float dy) {
+        // Mirror just the figure. Hit boxes, floor marks and health bars use the
+        // same camera coordinates whichever way the character is looking.
+        int side=Math.round(size*u);
+        batch.setColor(1,1,1,1);
+        batch.draw(flip?mirrored[id]:picture[id],Math.round(x+(u-side)*.5f),
+            height-Math.round(y+u*(1+dy)),side,side);
     }
     private void halo(float x,float y,float w,float h,int color,float a) {
         tint(color,a);
@@ -220,7 +232,8 @@ final class DungeonView {
         halo(x+u*.5f,y+u*.78f,u*1.65f,u*.84f,NIGHT,1);
         float size=e.type==Enemy.GEL?.91f:e.type==Enemy.KING?1.46f:1.05f;
         float dy=e.type==Enemy.BAT?-.18f+.083f*idle:-.1f+.02f*idle;
-        sprite(e.type==Enemy.KING && e.aim>=0?31:20+e.type,x,y,size,dy,1);
+        int focus=e.aim>=0?e.aim:r.p;
+        figure(e.type==Enemy.KING && e.aim>=0?31:20+e.type,x(focus)>x(c),x,y,size,dy);
         float w=e.type==Enemy.KING?1.2f*u:.66f*u, h=Math.max(3,u*.066f);
         float xl=x+(u-w)/2f,yt=y+u*.88f;
         box(xl-h*.5f,yt-h*.5f,w+h,h*2,NIGHT,1);
@@ -235,6 +248,18 @@ final class DungeonView {
         if(e.burn>0) draw(53,x,y+.42f*u,.4f*u,1);
         if(e.pin>0) draw(55,x+.65f*u,y+.50f*u,.34f*u,1);
     }
+    private int heroFrame(int direction,boolean strikes,boolean walking) {
+        int base=64+4*r.hero;
+        switch(direction) {
+            case Facing.N: return base+3;
+            case Facing.NW: case Facing.NE: return base+2;
+            case Facing.S: return base;
+            default:
+                if(strikes) return r.hero==0?19:28+r.hero;
+                if(walking && r.hero==0) return 28;
+                return direction==Facing.E || direction==Facing.W ? base+1:16+r.hero;
+        }
+    }
     private void hero() {
         float t=Math.min(1,phase*2);
         float x=MathUtils.lerp(sx(oldP),sx(r.p),t), y=MathUtils.lerp(sy(oldP),sy(r.p),t);
@@ -245,8 +270,12 @@ final class DungeonView {
             y+=Integer.signum(y(r.lastStrike)-y(r.p))*lunge;
         }
         halo(x+u*.5f,y+u*.82f,u*1.85f,u*.8f,NIGHT,1);
-        int frame=strikes?(r.hero==0?19:28+r.hero):oldP!=r.p && t<.75f && r.hero==0?28:16+r.hero;
-        sprite(frame,x,y,1.13f,-.05f+.018f*MathUtils.sin(3*time),1);
+        int direction=r.facing;
+        if(aim!=null && aim.valid()) direction=Facing.toward(r.p,aim.target,direction);
+        boolean walking=oldP!=r.p && t<1;
+        float lift=walking?.06f*MathUtils.sin(t*MathUtils.PI):0;
+        figure(heroFrame(direction,strikes,walking),direction>Facing.S,x,y,
+            1.13f,-.05f+.018f*MathUtils.sin(3*time)-lift);
         brackets(sx(r.p),sy(r.p),warnings[r.p]?DANGER:MINT);
         if (r.guard>0) draw(61,x-u*.09f,y+u*.56f,.43f*u,1);
         if(phase<1 && r.lastPlan!=null) {

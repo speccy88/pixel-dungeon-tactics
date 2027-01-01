@@ -1,4 +1,4 @@
-import { Camera, gestures } from './board.js'
+import { Camera, gestures, forecastText } from './board.js'
 import { SaveStore, modes } from './storage.js'
 import { effect, unlock } from './audio.js'
 
@@ -7,7 +7,8 @@ const dialog=$('dialog')
 const label=mode=>mode==='classic'?'Classic':'Expedition'
 const modeOf=state=>state.classic?'classic':'expedition'
 const revision=document.querySelector('meta[name=revision]').content
-const source='https://github.com/speccy88/pixel-dungeon-tactics/tree/'+revision
+const repo='https://github.com/speccy88/pixel-dungeon-tactics'
+const source=repo+'/tree/'+revision
 const icon=i=>'<i class="icon i'+i+'" aria-hidden="true"></i>'
 const btn=(id,name,style='frame')=>'<button data-act="'+id+'" class="'+style+'">'+name+'</button>'
 const line=(key,value)=>'<div class="line"><span>'+key+'</span><span>'+value+'</span></div>'
@@ -215,7 +216,10 @@ function hud(message=view.log) {
     (danger?'<span class="threat">Move! '+danger+' incoming</span>':'')
   $('descend').hidden=!(r.state || (r.tiles[r.p]==='>' && (r.classic || r.runes===2)))
   $('descend').textContent=['Descend','Choose upgrade','Victory','Defeat'][r.state]
-  msg(danger?'Leave the red tiles.':message || (r.classic?'Find the golden stairs.':r.depth===5?'Defeat the Drowned King.':r.runes===2?'Find the golden stairs.':'Seals lit  '+r.runes+' / 2'),!!danger)
+  let goal='Find the golden stairs.'
+  if(r.depth===view.limit)goal='Defeat the Drowned King.'
+  else if(!r.classic && r.runes<2)goal=r.runes?'One more seal · Tap floor for map':'Find two seals · Tap floor for map'
+  msg(danger?'Leave the red tiles.':message || goal,!!danger)
 }
 function float(pos,value,style='') {
   if(!motion) return
@@ -234,8 +238,9 @@ function perform(op,a,b) {
   persist()
   if (op==='walk' || current.depth!==old.depth || $('recenter').hidden===false) center()
   hud()
+  // A descent or talent choice changes the scene without advancing the turn.
+  $('effects').replaceChildren()
   if(current.turn>old.turn) {
-    $('effects').replaceChildren()
     if(view.previous) {
       audible(op==='commit'?'cast':'hit')
       for (const h of view.previous.hits) float(h.pos,'−'+h.damage)
@@ -267,6 +272,7 @@ function markers(){
     const mark=document.createElement('b')
     mark.style.left=x+'px';mark.style.top=(y-camera.tile/camera.scale*.47)+'px'
     mark.textContent='−'+h.damage
+    if(h.damage>=foe(h.pos)?.hp)mark.classList.add('lethal')
     marks.append(mark)
   }
   if(!$('recenter').hidden)return
@@ -296,7 +302,7 @@ function markers(){
     const clear=at.every(([ax,ay])=>Math.max(Math.abs(ax-bx),Math.abs(ay-by))>32+size*.5)
     if(clear && !(bx>width-77 && by>height-77)){mx=bx;my=by;break}
   }
-  finder.style.left=mx+'px'
+  finder.style.left='clamp(calc(var(--l) + 27px), '+mx+'px, calc(100% - var(--r) - 27px))'
   finder.style.top=my+'px'
   finder.firstChild.style.backgroundPosition=(pic%8*100/7)+'% '+(Math.floor(pic/8)*100/7)+'%'
   finder.lastChild.style.transform='rotate('+Math.atan2(dx,-dy)+'rad)'
@@ -336,12 +342,7 @@ function aim(mode,target=-1) {
   msg(name+' · Range '+plan.range+' · '+(mode===2?'1 pot':plan.cost+' focus')+' · '+plan.cooldown+' turn CD')
   let instruction=['Push an adjacent foe toward spikes or a wall.','Aim through foes to pierce and pin them.','Target a cluster to burn nearby foes.','Throw a fire pot at a cluster.'][mode===2?3:current.hero]
   if(!initial || (mode===1 && !ready)) instruction=plan.problem
-  if(plan.valid) {
-    const hit=plan.hits.find(h=>h.pos===target) || plan.hits[0]
-    const result=plan.hits.length===1?hit.damage+' damage':plan.hits.length+' hits · '+plan.hits.reduce((n,h)=>n+h.damage,0)+' damage'
-    const detail=[hit.trap>=0?'spikes':hit.stun?'stagger':!plan.trail.length && hit.pin?'pin '+hit.pin+' turns':'',hit.burn?'burn up to '+hit.burn*2:''].filter(Boolean).join(' · ')
-    instruction=[result, plan.trail.length?'push '+plan.trail.length+' to star':'',detail,plan.guard?'+'+plan.guard+' guard':''].filter(Boolean).join(' · ')
-  }
+  if(plan.valid) instruction=forecastText(plan,foe)
   $('prediction').textContent=instruction
   camera.resize()
 }
@@ -369,9 +370,11 @@ function walk(to) {
 function tap(c) {
   if(!running || dialog.open) return
   if(current.state) return current.state===1?upgrade():summary()
+  // Even a tap in fog replaces the previous aim. Never retain a commit
+  // button for a target the player just attempted to change.
+  if(preview) return aim(preview.mode,c)
   if(c<0 || current.seen[c]!=='1') {msg('Outside your explored map.');return}
   if(looking) return inspect(c)
-  if(preview) return aim(preview.mode,c)
   if(foe(c)) {
     if(!perform('attack',c)) msg(dist(c)>view.reach?'Out of reach. Move closer.':'Another foe blocks the shot.')
     return
@@ -504,7 +507,7 @@ function helpPanel(){
     '<h3>Expedition</h3><p>Light both blue seals on each floor, then descend the golden stairs. The seals lie in the west and east wings. Choose a talent after each floor. Defeat the Drowned King on floor five.</p>'+
     '<h3>Classic</h3><p>Eight floors, no seals. Find stairs, rations and tonics. Your weapon improves every two floors. The Vanguard gains reach on floor three. At zero food you lose health. This mode has its own save.</p>'+
     '<h3>Move and fight</h3><p>Tap explored ground to travel. Tap an enemy in reach to attack. A new foe or trap stops travel. Tap the floor number for your map. Hold any tile to inspect it. Drag to pan, pinch to zoom. Tap a red edge marker to find a foe outside the screen.</p>'+
-    '<h3>Plan a skill</h3><p>Choose your skill and tap a target. Teal marks range. Gold marks affected tiles. A bright star marks the landing tile. Confirm to spend a turn, or cancel for free. Red tiles are struck next turn.</p>'+
+    '<h3>Plan a skill</h3><p>Choose your skill and tap a target. Teal marks range. Gold marks affected tiles. A bright star marks the landing tile. KO means the hit is lethal. Confirm to spend a turn, or cancel for free. Red tiles are struck next turn.</p>'+
     '<p>Wait recovers two focus. Other ordinary actions restore one. Guard absorbs damage and fades by one per turn. Open Pack for supplies. A fire pot never burns you.</p>'+
     '<h3>Keyboard</h3><p>Arrows or WASD move. Space waits. Use Q for skills, I for Pack, L to inspect, M for map. Escape cancels. Pinch or use the wheel to zoom.</p>'+
     '<h3>Offline</h3><p>After the first load, check Settings for offline status. In Safari use Share, then Add to Home Screen. Export a run before switching browser or installation.</p>',
@@ -517,7 +520,7 @@ function credits(){
     '<p>Built with libGDX, gdx-teavm and TeaVM. Jersey 15 by the Soft Type Project Authors. Original pixel art created with OpenAI image generation.</p>'+
     '<p>GPL version 3 or later. Distributed without warranty.</p>'+
     '<a href="'+source+'" target="_blank" rel="noopener">Complete source · '+revision.slice(0,8)+'</a>'+
-    '<a href="'+source+'/docs/credits.md" target="_blank" rel="noopener">Attributions and changes</a>'+
+    '<a href="'+repo+'/blob/'+revision+'/docs/credits.md" target="_blank" rel="noopener">Attributions and changes</a>'+
     '<a href="./licenses/GPL-3.0.txt" target="_blank">GNU GPL v3</a>'+
     '<a href="./licenses/NOTICE.txt" target="_blank">Notices</a>'+
     '<a href="./licenses/Apache-2.0.txt" target="_blank">Apache License 2.0</a>'+

@@ -13,10 +13,12 @@ The original OpenAI image generation outputs are under [art/source](../art/sourc
 | title, wide, wordmark | `title.webp`, `wide.webp`, `wordmark.webp` | Full-bleed portrait and landscape art with a separate logo |
 | portraits | `hero0.webp` to `hero2.webp` | Hero selection, status and profile |
 | crest | `icon-180.png`, `icon-192.png`, `icon-512.png` | Safari, browser and standalone icons |
-| tiles, actors, props, icons | `vault.png` | 8 × 8 grid of 64-pixel cells, in that order, sampled with nearest filtering |
+| tiles, actors, props, icons, turns | `vault.png` | 8 × 10 grid of 64-pixel cells, in that order, sampled with nearest filtering |
 | icons | `icons.png` | 4 × 4 UI icon sheet |
 
-The four source sheets are each 1254 pixels square. The packing script uses integer crop boundaries with documented column and row offsets in code for uneven gutters. It trims the transparent sprites and keeps terrain edge to edge. No generated UI text from the concept is baked into the game controls. Jersey 15 draws the headings, stats and buttons. System fonts cover longer instructions.
+The first four source sheets are each 1254 pixels square. The packing script uses integer crop boundaries with documented column and row offsets in code for uneven gutters. It trims the transparent sprites and keeps terrain edge to edge. No generated UI text from the concept is baked into the game controls. Jersey 15 draws the headings, stats and buttons. System fonts cover longer instructions.
+
+The 1448 × 1086 direction sheet adds front, profile, three-quarter rear and rear views for each hero in 362-pixel cells. The original three-quarter front frames complete the set. SpriteBatch uses mirrored regions for westward angles. Moving, striking and throwing turn the hero toward the target. A valid preview briefly looks toward the highlighted cell. Cancel restores the saved heading. Monsters turn toward their attack marker or the hero. These changes are cosmetic and apply in both modes.
 
 ## Review against the reference
 
@@ -66,6 +68,20 @@ These are the original generation instructions, included for future art changes.
 > Row 3 enemies looking LEFT: brilliant turquoise finned lizard spearman, vermilion red horned imp with pitchfork, floating lilac specter with glowing eyes, imposing navy undead royal guardian with huge gold crown and long sword glowing cyan as final boss.
 >
 > Row 4 looking right: silver helmet red scarf knight walking, green hood archer shooting, scarlet hat weaver casting, giant gold crowned undead guardian raising his blue sword to attack.
+
+### [turns.png](../art/source/turns.png)
+
+> Make a PRODUCTION character-turnaround sprite atlas for my original pixel-art game, using only the first three heroes from the top row of the supplied sprites. Transparent background PNG. Isolated full-body sprites, exactly FOUR equally spaced columns and THREE rows (twelve figures), rectangular 4:3 canvas. Each hero stands relaxed, viewed at the same fixed camera height and size as reference. Same charming retro 16-bit crisp chunky pixel clusters and thick dark midnight outlines. Like rotation frames in an RPG. Same exact colors, clothing, shapes, proportions, oversized head and equipment as my characters. Each character centered in their own evenly spaced square cell with generous TRANSPARENT margins around each, full body from head through feet, outfits fully visible with no overlap. No UI, boxes, lines, shadows, arrows or lettering.
+>
+> COLUMNS from left to right are the same character at four angles. 1. FRONT view looking straight towards viewer with both eyes visible (or knight visor seen head on), symmetrical. 2. Profile facing RIGHT, looking horizontally to right, one eye visible. 3. Three quarter BACK RIGHT view, facing diagonally northeast and away from viewer, looking right but back mostly visible, NO face. 4. Directly REAR view, looking away from the camera to north, only back of head and cape or quiver visible. No faces in two right columns. Keep them upright.
+>
+> Top row: my silver-helmeted knight with three black visor slits, fluttering red scarf, small round gold buckler, short sword. Smooth silver back of helmet with no slits in rear views.
+>
+> Middle row: my auburn-haired ranger in leaf-green hood and green cape with golden trim, bow and quiver full of white-feathered arrows slung diagonally on back. Green hood and quiver seen from behind on right half.
+>
+> Bottom row: my silver-haired mage in wide red pointed hat with gold buckle, purple robe, scarlet cape, carrying a staff with orange flame on top. Wide red hat and long silver hair seen from behind on right half.
+>
+> All twelve CHIBI pixel figures are identical size and slightly inset from their cells. Very clear silhouettes at 32 pixels. No enemies.
 
 ### [tiles.png](../art/source/tiles.png)
 

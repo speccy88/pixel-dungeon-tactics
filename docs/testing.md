@@ -33,6 +33,8 @@ All 1,500 simulated runs terminated in victory or defeat within the 1,000-turn r
 
 ## Browser protocol
 
+The local eight-direction build passed 19 JVM tests and 16 runtime tests in each of Chromium and WebKit. The heading test compares eight distinct browser screenshots of the hero on the same tile with animation disabled. It checks that preview cancellation restores the exact pose and reloading returns to the final pose. The rules also test all three heroes in both modes and the original save format without a facing field. The [screenshots](screenshots) show the compiled release in Playwright WebKit at 440 × 956 and 744 × 1133 plus tablet landscape.
+
 Use the commands in the [README](../README.md#build-and-test). Set `TARGET` to a deployed URL, including the final slash, to run the campaign and performance scripts against a remote build. Run the release tests on loopback because they intentionally stage defective and replacement service workers on isolated origins.
 
 - `node --test tests/runtime.test.mjs` runs the compiled campaign, duplicate pointer and synthetic click tests, preview checks, safe-area simulations, quota failure, file export/import, corrupted-primary recovery, two-tab conflicts, offline play and service worker upgrades. Use `ENGINE=webkit` to switch engines.

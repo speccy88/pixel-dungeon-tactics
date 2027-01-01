@@ -29,8 +29,8 @@ button:focus-visible{filter:brightness(1.32)}
 .i4{background-position:0 33.333%}.i5{background-position:33.333% 33.333%}.i6{background-position:66.667% 33.333%}.i7{background-position:100% 33.333%}
 .i8{background-position:0 66.667%}.i9{background-position:33.333% 66.667%}.i10{background-position:66.667% 66.667%}.i11{background-position:100% 66.667%}
 .i12{background-position:0 100%}.i13{background-position:33.333% 100%}.i14{background-position:66.667% 100%}.i15{background-position:100% 100%}
-#home,.scene,.scene img,#game{position:absolute;inset:0;width:100%;height:100%;margin:0}
-.scene img{object-fit:cover;object-position:48% center}
+#home,#game{position:absolute;inset:0;width:100%;height:100%;margin:0}
+#home{background:var(--navy) url(./art/title.webp) 48% center/cover no-repeat}
 .title-side{position:absolute;inset:var(--t) var(--r) var(--b) var(--l);display:flex;flex-direction:column;align-items:center;justify-content:space-between}
 h1{margin:clamp(12px,4.4svh,56px) 0 0;width:min(92%,55svh,725px);line-height:0;filter:drop-shadow(0 4px 1px #03041c9c)}
 h1 img{width:100%;height:auto}
@@ -51,7 +51,7 @@ h1 img{width:100%;height:auto}
 .diamond{display:inline-block;width:9px;height:9px;transform:rotate(45deg);box-shadow:0 0 0 2px #090d24 inset;background:var(--gold);border:2px solid var(--gold)}
 @media(orientation:landscape){
   .title-side{left:52%;justify-content:center;gap:clamp(10px,4svh,48px)}
-  .scene img{object-position:34% 64%}
+  #home{background-image:url(./art/wide.webp);background-position:34% 64%}
   h1{width:min(91%,72svh,640px);margin:0}
   .start{margin-bottom:0;width:min(84%,65svh,435px)}
   #start-buttons,#modes{gap:clamp(5px,1.4svh,15px)}
@@ -217,3 +217,6 @@ footer{--dock:clamp(89px,10.7svh,105px)}
   footer{--dock:65px}
   #prediction{font-size:14px;margin-bottom:4px}
 }
+#forecast .lethal::after{content:" KO";color:#ffab98}
+#forecast b:not(:only-child){font-size:17px;padding:1px 2px;text-align:center}
+#forecast b.lethal:not(:only-child)::after{display:block;font-size:14px;line-height:.8}

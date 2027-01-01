@@ -15,6 +15,16 @@ try {
     await p.addInitScript(()=>{
       performance.setResourceTimingBufferSize(3000)
       window.probe={taps:[]}
+      // A callback can occur without a new frame on an idle board. Observe
+      // SpriteBatch submissions as well. This is not display scan-out timing.
+      for(const GL of [window.WebGLRenderingContext,window.WebGL2RenderingContext]) {
+        if(!GL)continue
+        const draw=GL.prototype.drawElements
+        GL.prototype.drawElements=function(...args) {
+          probe.drew=true
+          return draw.apply(this,args)
+        }
+      }
       window.addEventListener('touchstart',()=>probe.taps.push(performance.now()),true)
       new MutationObserver(()=>{
         if(!probe.start && document.querySelector('dialog[open][data-screen=select]'))probe.start=performance.now()
@@ -42,21 +52,30 @@ try {
     await tap(p,':begin')
     await tick(p)
     collected.entered=await p.evaluate(()=>performance.now())
-    let r=await state(p)
+    // Keep cold start unmodified. After timing it, use the UI to guarantee
+    // the same four-tile path on every movement trial.
+    await tap(p,'menu');await tap(p,':home')
+    await tap(p,'settings');await p.fill('#seed','42');await tap(p,'close')
+    await tap(p,'expedition');await tap(p,':new');await tap(p,':begin');await tap(p,':yes')
+    const r=await state(p)
+    assert.equal(r.seed,42)
     const start=r.p
-    // Clear the two initial foes and move down the open aisle.
-    await cell(p,start+1);await cell(p,start+1)
-    await tap(p,'wait')
-    r=await state(p)
-    const bat=r.enemies.find(e=>e.type===1 && Math.abs(e.p%29-14)<=1 && Math.abs(Math.floor(e.p/29)-23)<=1)
-    if(bat){await cell(p,bat.p);await cell(p,bat.p)}
+    await tap(p,'skill');await cell(p,start+1);await tap(p,'confirm')
+    await tap(p,'pack');await tap(p,':bomb');await cell(p,start+1-29*3);await tap(p,'confirm')
+    await p.waitForTimeout(320)
     await p.evaluate(()=>{
       let t0
       probe.gaps=[]
+      probe.rendered=[]
       const frame=now=>{
         if(!t0)t0=now
         if(probe.prev)probe.gaps.push(now-probe.prev)
         probe.prev=now
+        if(probe.drew) {
+          if(probe.lastDraw && now-t0<=600)probe.rendered.push(now-probe.lastDraw)
+          probe.lastDraw=now
+        }
+        probe.drew=false
         if(now-t0<996)requestAnimationFrame(frame)
         else probe.end=true
       }
@@ -66,12 +85,16 @@ try {
     await cell(p,start+29*4)
     await p.waitForFunction(()=>probe.end)
     const after=await state(p)
-    assert.ok(after.turn>before.turn)
+    assert.equal(after.turn-before.turn,4)
+    assert.equal(after.p,start+29*4)
     const frame=await p.evaluate(()=>{
       const gaps=probe.gaps.sort((a,b)=>a-b)
       const pct=n=>gaps[Math.max(0,Math.ceil(gaps.length*n)-1)]
-      return {intervals:gaps.length,p50:pct(.50),p95:pct(.95),max:pct(1)}
+      const draws=probe.rendered.sort((a,b)=>a-b)
+      return {intervals:gaps.length,p50:pct(.50),p95:pct(.95),max:pct(1),
+        draws:draws.length,draw50:draws[Math.ceil(draws.length*.50)-1],draw95:draws[Math.ceil(draws.length*.95)-1]}
     })
+    assert.ok(frame.draws>0)
     await p.waitForFunction(()=>navigator.serviceWorker.controller?.state==='activated')
     const offline=await p.evaluate(async()=>{
       const keys=await caches.keys()
@@ -85,7 +108,7 @@ try {
     await ctx.close()
   }
   const stats={}
-  for(const k of ['ready','accepted','entered','requests','transfer','encoded','p50','p95','max']) {
+  for(const k of ['ready','accepted','entered','requests','transfer','encoded','p50','p95','max','draw50','draw95']) {
     const list=samples.map(r=>r[k]).sort((a,b)=>a-b)
     stats[k]=list[Math.floor(list.length/2)]
   }

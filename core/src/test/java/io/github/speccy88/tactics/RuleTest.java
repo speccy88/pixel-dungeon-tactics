@@ -8,6 +8,40 @@ import static io.github.speccy88.tactics.Enemy.*;
 import static org.junit.Assert.*;
 
 public class RuleTest {
+    @Test public void facingFollowsEachStepAndCommittedHitInBothModes() {
+        int[] around={-W,1-W,1,W+1,W,W-1,-1,-1-W};
+        for(boolean classic:new boolean[]{false,true}) for(int hero=0;hero<3;hero++) {
+            for(int d=0;d<8;d++) {
+                Run r=new Run(42,hero,classic);
+                r.enemies.clear();
+                int origin=r.p;
+                assertTrue(r.walk(origin+around[d],false));
+                assertEquals(d,r.facing);
+                assertTrue(r.use("wait"));
+                assertEquals(d,Save.read(Save.write(r)).facing);
+                r.enemies.add(new Enemy(GEL,origin,1));
+                assertFalse(r.walk(origin,false));
+                assertTrue(new Attack(r,Attack.SKILL,origin).valid());
+                assertEquals(d,r.facing);
+                assertTrue(r.attack(Attack.SKILL,origin));
+                assertEquals((d+4)%8,r.facing);
+                assertEquals(r.facing,Save.read(Save.write(r)).facing);
+            }
+        }
+        assertEquals(Facing.W,Facing.toward(at(10,10),at(5,11),Facing.E));
+        assertEquals(Facing.SW,Facing.toward(at(10,10),at(6,12),Facing.E));
+    }
+    @Test public void oldAndNewFacingFieldsAreCanonical() {
+        Run r=new Run(42,0,false);
+        String classicPose=Save.write(r);
+        assertFalse(classicPose.contains("facing"));
+        assertEquals(Facing.SE,Save.read(classicPose).facing);
+        assertEquals(classicPose,Save.write(Save.read(classicPose)));
+        assertTrue(r.attack(Attack.BASIC,r.p+1));
+        String next=Save.write(r);
+        assertEquals(Facing.E,Save.read(next).facing);
+        assertThrows(RuntimeException.class,()->Save.read(next.replace("\"facing\":2","\"facing\":9")));
+    }
     @Test public void roomsAlwaysConnect() {
         HashSet<String> layouts=new HashSet<>();
         for(int seed=1;seed<=250;seed++) for(boolean classic:new boolean[]{false,true}) {

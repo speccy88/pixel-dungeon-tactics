@@ -14,6 +14,9 @@ public final class Save {
         JsonValue j=obj();
         put(j,"version",VERSION); put(j,"classic",r.classic); put(j,"seed",r.seed); put(j,"hero",r.hero);
         put(j,"depth",r.depth); put(j,"turn",r.turn); put(j,"p",r.p); put(j,"state",r.state);
+        // Keep the first release's southeast pose implicit. Its exact canonical
+        // bytes and checksum remain valid for both slots and exported saves.
+        if(r.facing!=Facing.SE) put(j,"facing",r.facing);
         put(j,"hp",r.hp); put(j,"max",r.max); put(j,"focus",r.focus); put(j,"cooldown",r.cooldown);
         put(j,"guard",r.guard); put(j,"talents",r.talents); put(j,"weapon",r.weapon);
         put(j,"potions",r.potions); put(j,"bombs",r.bombs); put(j,"food",r.food); put(j,"rations",r.rations);
@@ -59,6 +62,7 @@ public final class Save {
         r.state=number(j,"state",Run.PLAY,Run.DEFEAT);
         r.turn=number(j,"turn",0,9999999);
         r.p=number(j,"p",0,SIZE-1);
+        if(j.has("facing")) r.facing=number(j,"facing",Facing.N,Facing.NW);
         r.talents=number(j,"talents",0,4095);
         for(int i=0;i<4;i++) require(Integer.bitCount((r.talents>>(i*3))&7)==(!r.classic && i<r.depth-1?1:0));
         r.max=Builds.health(r.hero)+(r.has(Builds.SHELL)?8:0);

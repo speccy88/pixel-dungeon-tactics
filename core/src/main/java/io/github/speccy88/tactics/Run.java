@@ -13,6 +13,7 @@ public final class Run {
     public final boolean classic;
     public final ArrayList<Enemy> enemies=new ArrayList<>();
     public Board board;
+    public int facing=Facing.SE;
     public int p,depth=1,turn,hp,max,guard,focus=3,cooldown,food=85,rations,potions=2,bombs=1,
         kills,treasures,skills,weapon,talents,runes,state;
     // Transient presentation and travel flags deliberately never enter a save.
@@ -125,6 +126,7 @@ public final class Run {
         Attack plan=new Attack(this,mode,target);
         if (!plan.valid()) return false;
         begin();
+        facing=Facing.toward(p,target,facing);
         lastPlan=plan;
         lastMode=mode;
         lastStrike=target;
@@ -158,6 +160,7 @@ public final class Run {
         if (!playing() || !board.adjacent(p,to) || enemy(to)!=null || !board.seen[to]
             || (!acceptHazard && (board.tile[to]==SPIKES || danger(to)))) return false;
         begin();
+        facing=Facing.toward(p,to,facing);
         p=to;
         switch (board.tile[p]) {
             case SPIKES:

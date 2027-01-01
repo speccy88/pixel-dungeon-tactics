@@ -1,3 +1,22 @@
+// The engine supplies the hit list in map order. A lethal first hit should
+// never hide what will happen to the rest of a cluster.
+export function forecastText({hits,trail,guard},foe) {
+  const total=hits.reduce((n,h)=>n+h.damage,0)
+  const live=hits.filter(h=>h.damage<foe(h.pos).hp)
+  const burn=Math.max(0,...live.map(h=>h.burn))
+  const pin=Math.max(0,...live.map(h=>h.pin))
+  return [
+    hits.length>1?hits.length+' hits':'',
+    total+' damage',
+    trail.length?'push '+trail.length+' to star':'',
+    hits.some(h=>h.trap>=0)?'spikes':'',
+    live.some(h=>h.stun)?'stagger':'',
+    !trail.length && pin?'pin '+pin+' turns':'',
+    burn?'burn up to '+burn*2:'',
+    guard?'+'+guard+' guard':''
+  ].filter(Boolean).join(' · ')
+}
+
 // One coordinate transform for drawing and picking. CSS client points pass through
 // the current bounding rect, then the integer drawing-buffer camera.
 export class Camera {

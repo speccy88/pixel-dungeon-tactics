@@ -6,6 +6,14 @@ Lead a lone hero through the flooded citadel. Knock a guard into spikes, line up
 
 This is an unofficial, original single-player game built in Java with libGDX and TeaVM. It uses a modified web bootstrap from glassesmonkey and browser techniques from broqdev. The rules, campaigns, artwork and save format are independent of Shattered Pixel Dungeon.
 
+<p align="center">
+  <img src="docs/screenshots/phone.png" alt="A Vanguard faces a lime drop in the Moonwell Gate" width="25%">
+  <img src="docs/screenshots/phone-target.png" alt="Ram would push the drop onto spikes for 13 damage" width="25%">
+  <img src="docs/screenshots/tablet.png" alt="The Ranger on a tablet" width="35%">
+</p>
+
+[Landscape gameplay](docs/screenshots/tablet-landscape.png) · [How the sprites were made](docs/art-direction.md)
+
 ## Play
 
 - **Expedition** has four compact procedural floors and a final battle. Step onto both blue seals in the west and east wings of each floor. Reach the golden stairs and choose one of three talents. Break the Drowned King's hold on the city.

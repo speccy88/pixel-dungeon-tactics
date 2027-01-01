@@ -5,6 +5,7 @@ import {tmpdir} from 'node:os'
 import {join} from 'node:path'
 import {serve} from '../tools/serve.mjs'
 import {SaveStore} from '../web/src/main/site/storage.js'
+import {forecastText} from '../web/src/main/site/board.js'
 import {prefix,openBrowser,mobile,enter,tick,layout,start,freeActions,defeat,
         tap,cell,point,state,rotate,replay} from './browser.mjs'
 
@@ -52,6 +53,53 @@ test('one physical tap and a browser compatibility click spend exactly one turn'
   assert.equal((await state(p)).p,r.p)
   await p.keyboard.press('q');await p.keyboard.press('Escape')
   assert.equal((await state(p)).turn,4)
+})
+test('a lethal first hit does not hide the second target’s burn or pin',()=>{
+  const hits=[0,1].map(pos=>({pos,damage:8,burn:3,pin:2,trap:-1}))
+  const plan={hits,trail:[],guard:3}
+  const foe=pos=>({hp:pos===0?4:13})
+  assert.equal(forecastText(plan,foe),'2 hits · 16 damage · pin 2 turns · burn up to 6 · +3 guard')
+  hits.reverse()
+  assert.match(forecastText(plan,foe),/burn up to 6/)
+  hits[0].burn=0
+  assert.doesNotMatch(forecastText(plan,foe),/burn/)
+})
+test('all eight headings render distinctly on the same tile and survive reload',async t=>{
+  const p=await launch(t,390,844)
+  await p.emulateMedia({reducedMotion:'reduce'})
+  await enter(p)
+  const r=await start(p)
+  const {x,y,tile}=await point(p,r.p)
+  const clip={x:Math.floor(x-tile*.55),y:Math.floor(y-tile*.7),
+    width:Math.ceil(tile*1.1),height:Math.ceil(tile*1.25)}
+  const sprite=async()=>{
+    await tick(p)
+    return (await p.screenshot({clip})).toString('base64')
+  }
+  const original=await sprite()
+  await tap(p,'skill');await cell(p,r.p+1);await tap(p,'cancel')
+  assert.deepEqual(await state(p),r)
+  assert.equal(await sprite(),original)
+  await tap(p,'skill');await cell(p,r.p+1);await tap(p,'confirm')
+  assert.equal((await state(p)).facing,2)
+  await tap(p,'pack');await tap(p,':bomb');await cell(p,r.p-3*29+1);await tap(p,'confirm')
+  assert.equal((await state(p)).facing,0)
+  assert.equal((await state(p)).kills,2)
+  const frames=new Set()
+  for(const [angle,step] of [-29,-28,1,30,29,28,-1,-30].entries()){
+    await cell(p,r.p-step)
+    await cell(p,r.p)
+    const after=await state(p)
+    assert.equal(after.p,r.p)
+    assert.equal(after.facing??3,angle)
+    frames.add(await sprite())
+  }
+  assert.equal(frames.size,8)
+  const nw=await sprite()
+  await enter(p)
+  await tap(p,'continue')
+  assert.equal((await state(p)).facing,7)
+  assert.equal(await sprite(),nw)
 })
 test('cast prediction, cancel, commit and browser interruption preserve every field',async t=>{
   const p=await launch(t,744,1133)
@@ -400,4 +448,20 @@ test('keyboard movement into an aimed shot requires consent and Cancel is free',
   assert.equal(after.p,r.p-1)
   assert.equal(after.turn,3)
   assert.ok(after.hp<before.hp)
+})
+
+test('retargeting into fog clears a valid attack before a confirm can be sent',async t=>{
+  const p=await launch(t)
+  const r=await start(p)
+  await tap(p,'skill')
+  await cell(p,r.p+1)
+  assert.equal(await p.isEnabled('#confirm'),true)
+  const fog=r.p-3-29*3
+  assert.equal(r.seen[fog],'0')
+  await cell(p,fog)
+  assert.equal(await p.isEnabled('#confirm'),false)
+  assert.equal(await p.locator('#forecast b').count(),0)
+  await p.keyboard.press('Enter')
+  assert.deepEqual(await state(p),r)
+  await tap(p,'cancel')
 })
