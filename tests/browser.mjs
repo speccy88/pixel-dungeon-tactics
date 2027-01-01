@@ -135,20 +135,34 @@ export async function freeActions(p,mode='expedition') {
   await cell(p,t);await tap(p,'cancel')
   assert.deepEqual(await state(p,mode),before)
 }
+async function closeDecision(p,title,mode) {
+  const before=await state(p,mode)
+  await tap(p,'close')
+  await layout(p)
+  assert.equal(await p.isVisible('#actions'),false)
+  assert.equal(await p.isVisible('#conditions .threat'),false)
+  assert.equal(await p.isVisible('#review'),true)
+  assert.equal(await p.isVisible('#toTitle'),true)
+  await tap(p,'review')
+  assert.equal(await p.innerText('#dialog-title'),title)
+  assert.deepEqual(await state(p,mode),before)
+}
 export async function defeat(p,mode='expedition'){
   for(let i=0;i<40 && !(await p.isVisible('#dialog'));i++) await tap(p,'wait')
   assert.equal((await state(p,mode)).state,3)
   assert.equal(await p.innerText('#dialog-title'),'Defeat')
   await layout(p)
+  await closeDecision(p,'Defeat',mode)
   await tap(p,':retry')
   const fresh=await state(p,mode)
   assert.equal(fresh.turn,0)
   assert.equal(fresh.hp,fresh.max)
   return fresh
 }
-export async function replay(p,mode,hero,hook=async()=>{}) {
-  const lines=(await readFile('core/build/replay/'+mode+'/route-'+hero+'.txt','utf8')).trim().split(/\r?\n/)
-  const checkpoints=(await readFile('core/build/replay/'+mode+'/route-'+hero+'.jsonl','utf8')).trim().split(/\r?\n/)
+export async function replay(p,mode,hero,hook=async()=>{},route=mode) {
+  const stem='core/build/replay/'+route+'/route-'+hero
+  const lines=(await readFile(stem+'.txt','utf8')).trim().split(/\r?\n/)
+  const checkpoints=(await readFile(stem+'.jsonl','utf8')).trim().split(/\r?\n/)
   let r=await state(p,mode), pans=0, casts=0, upgrades=0, resumed=0
   const begin=Date.now()
   assert.equal(r.turn,0)
@@ -169,6 +183,7 @@ export async function replay(p,mode,hero,hook=async()=>{}) {
         case 'wait':case 'descend':await tap(p,op);break
         case 'upgrade':
           assert.equal(await p.locator('[data-act^=pick]').count(),3)
+          await closeDecision(p,'Choose an upgrade',mode)
           await layout(p);await tap(p,':pick'+v)
           upgrades++;break
         case 'eat':case 'heal':await tap(p,'pack');await tap(p,':'+op);break
@@ -213,6 +228,7 @@ export async function replay(p,mode,hero,hook=async()=>{}) {
   assert.equal(r.state,2)
   assert.equal(await p.innerText('#dialog-title'),'Victory')
   await layout(p)
+  await closeDecision(p,'Victory',mode)
   const ms=Date.now()-begin
   const summary={mode,hero,turns:r.turn,kills:r.kills,casts,upgrades,resumed,pans,ms}
   await tap(p,':retry')

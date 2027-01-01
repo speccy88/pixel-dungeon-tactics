@@ -232,14 +232,15 @@ final class DungeonView {
         halo(x+u*.5f,y+u*.78f,u*1.65f,u*.84f,NIGHT,1);
         float size=e.type==Enemy.GEL?.91f:e.type==Enemy.KING?1.46f:1.05f;
         float dy=e.type==Enemy.BAT?-.18f+.083f*idle:-.1f+.02f*idle;
-        int focus=e.aim>=0?e.aim:r.p;
-        figure(e.type==Enemy.KING && e.aim>=0?31:20+e.type,x(focus)>x(c),x,y,size,dy);
+        boolean warning=r.playing() && e.aim>=0;
+        int focus=warning?e.aim:r.p;
+        figure(e.type==Enemy.KING && warning?31:20+e.type,x(focus)>x(c),x,y,size,dy);
         float w=e.type==Enemy.KING?1.2f*u:.66f*u, h=Math.max(3,u*.066f);
         float xl=x+(u-w)/2f,yt=y+u*.88f;
         box(xl-h*.5f,yt-h*.5f,w+h,h*2,NIGHT,1);
         box(xl,yt,w,h,0x632535,1);
         box(xl,yt,w*e.hp/e.max,h,0xff514e,1);
-        if(e.aim>=0) {
+        if(warning) {
             float ex=x+u*.78f,ey=y-.24f*u;
             box(ex-.04f*u,ey-.045f*u,u*.21f,.47f*u,NIGHT,.94f);
             box(ex,ey,u*.12f,u*.22f,GOLD,1);

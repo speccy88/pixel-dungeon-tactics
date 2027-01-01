@@ -24,7 +24,11 @@ public final class Attack {
     public static int reach(Run r, int mode) {
         if (mode==POT) return 4;
         if (mode==SKILL) return r.hero==0 ? 1 : r.hero==1 ? 6 : 5;
-        return Math.min(7,(r.hero==0?(r.classic && r.depth>=3?2:1):r.hero==1?5:4)+(r.has(REACH)?2:0));
+        int basic=r.hero==0?(r.classic && r.depth>=3?2:1):r.hero==1?5:4;
+        if (r.has(REACH)) basic+=2;
+        // A Vanguard can take Snare wire without having chosen Long draw.
+        if (r.has(PIN)) basic=Math.max(3,basic);
+        return Math.min(7,basic);
     }
 
     public static boolean inRange(Run r, int mode, int target) {
@@ -106,6 +110,8 @@ public final class Attack {
         if (mode==SKILL && r.hero==0) guard+=2;
         if (mode==SKILL && r.has(SHELL)) guard+=3;
         if (mode==BASIC && r.classic && r.hero==0) guard+=2;
+        // The preview and the committed attack share the same turn-start decay and cap.
+        guard=Math.min(guard,Run.GUARD_CAP-r.guardAfterDecay());
         if (hits.isEmpty()) problem="Aim at a visible foe.";
     }
 

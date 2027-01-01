@@ -12,7 +12,7 @@ This is an unofficial, original single-player game built in Java with libGDX and
   <img src="docs/screenshots/tablet.png" alt="The Ranger on a tablet" width="35%">
 </p>
 
-[Landscape gameplay](docs/screenshots/tablet-landscape.png) · [How the sprites were made](docs/art-direction.md)
+[Landscape gameplay](docs/screenshots/tablet-landscape.png) · [All eight hero directions](docs/testing.md#hero-directions) · [Boss fight](docs/screenshots/seed17017-378.png) · [How the sprites were made](docs/art-direction.md)
 
 ## Play
 
@@ -47,6 +47,8 @@ Additional checks after the build include these commands.
 
 ```sh
 ENGINE=webkit node --test tests/runtime.test.mjs
+node tests/vanguard.mjs webkit
+node tests/snare.mjs chromium
 npm run matrix
 npm run bench -- chromium
 ./gradlew :core:simulate --args="100 1 expedition"

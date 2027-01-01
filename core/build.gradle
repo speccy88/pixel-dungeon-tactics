@@ -17,17 +17,19 @@ tasks.register('simulate', JavaExec) {
 }
 
 // Export legal actions, never snapshots or injected game state, for browser playback.
-['expedition','classic'].each { mode ->
-    tasks.register('replay' + mode.capitalize(), JavaExec) {
+['expedition','classic','wire'].each { route ->
+    tasks.register('replay' + route.capitalize(), JavaExec) {
         group = 'verification'
         dependsOn testClasses
         classpath = sourceSets.test.runtimeClasspath
         mainClass = 'io.github.speccy88.tactics.Explorer'
-        def output = layout.buildDirectory.dir('replay/' + mode)
+        def mode = route == 'wire' ? 'expedition' : route
+        systemProperty 'tactics.build', route == 'wire' ? '4' : '0'
+        def output = layout.buildDirectory.dir('replay/' + route)
         inputs.files(sourceSets.test.runtimeClasspath)
         outputs.dir(output)
         doFirst { output.get().asFile.mkdirs() }
-        args '1', '42', mode, 'build/replay/' + mode + '/route'
+        args '1', '42', mode, 'build/replay/' + route + '/route'
     }
 }
-tasks.register('replays') { dependsOn 'replayExpedition', 'replayClassic' }
+tasks.register('replays') { dependsOn 'replayExpedition', 'replayClassic', 'replayWire' }

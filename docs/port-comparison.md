@@ -75,12 +75,12 @@ Using the same loopback server, subpath, viewport, DPR, fresh contexts and 115 m
 
 | Tactics, medians of 3 | Chromium 161 | WebKit 27.2 |
 | --- | ---: | ---: |
-| Title ready | 122.8 ms | 135 ms |
-| Accepted input | 190.7 ms | 197 ms |
-| Requests by first input | 17 | 19 |
-| Browser transfer estimate | 1,512,019 B | 1,515,189 B |
-| In dungeon after scripted Begin | 413.8 ms | 394 ms |
+| Title ready | 124 ms | 142 ms |
+| Accepted input | 218.1 ms | 211 ms |
+| Requests by first input | 16 | 19 |
+| Browser transfer estimate | 1,549,860 B | 1,515,468 B |
+| In dungeon after scripted Begin | 431.7 ms | 408 ms |
 | Movement callback interval p50 / p95 | 16.7 / 16.8 ms | 17 / 18 ms |
 | Movement draw interval p50 / p95 | 16.7 / 16.8 ms | 17 / 19 ms |
 
-The [benchmark](../tests/performance.mjs) uses the title controls to start a separate movement run with seed 42. It clears the opening room and verifies that a tap travels four tiles. The callback sample spans one second. The draw sample counts intervals between callbacks with SpriteBatch submissions during the first 600 ms. These observations cannot measure physical touch latency or display refresh. Browser request accounting varies with preloads and cached responses. The full offline installation includes 26 verified files, 2,696,395 bytes before HTTP compression.
+The [benchmark](../tests/performance.mjs) uses the title controls to start a separate movement run with seed 42. It clears the opening room and verifies that a tap travels four tiles. The callback sample spans one second. The draw sample counts intervals between callbacks with SpriteBatch submissions during the first 600 ms. These observations cannot measure physical touch latency or display refresh. Browser request accounting varies with preloads and cached responses. The full local offline installation includes 26 verified files, 2,697,188 bytes before HTTP compression.

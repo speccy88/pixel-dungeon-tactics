@@ -176,7 +176,7 @@ final class Explorer {
             int[] reached=new int[9];
             for(int i=0;i<count;i++) {
                 int preset=Integer.getInteger("tactics.build",0);
-                int[][] tests={{1,3,6,10},{0,3,6,9},{1,4,7,10},{2,5,8,11}};
+                int[][] tests={{1,3,6,10},{0,3,6,9},{1,4,7,10},{2,5,8,11},{0,3,7,9}};
                 Explorer agent=new Explorer(start+i,h,classic,tests[preset]);
                 agent.verbose=count==1 && args.length>3 && args[3].equals("verbose");
                 Run result=agent.play(count==1);

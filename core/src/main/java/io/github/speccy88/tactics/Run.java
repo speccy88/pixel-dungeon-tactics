@@ -9,6 +9,7 @@ import static io.github.speccy88.tactics.Enemy.*;
 /** One deterministic game. Commands either finish a whole turn synchronously or spend nothing. */
 public final class Run {
     public static final int PLAY=0, CHOICE=1, VICTORY=2, DEFEAT=3, TRAP=7;
+    static final int GUARD_CAP=12;
     public final int seed,hero;
     public final boolean classic;
     public final ArrayList<Enemy> enemies=new ArrayList<>();
@@ -67,13 +68,14 @@ public final class Run {
         log=depth==limit()?"Defeat the Drowned King.":classic?"Find the golden stairs.":"Light both seals. Find the stairs.";
         stop=true;
     }
+    int guardAfterDecay() { return Math.max(0,guard-1); }
     private void begin() {
         stop=threats();
         damageTaken=0;
         lastStrike=lastMode=-1;
         lastPlan=null;
         log="";
-        guard=Math.max(0,guard-1);
+        guard=guardAfterDecay();
     }
     private void finish(boolean cast) {
         turn++;
@@ -131,7 +133,7 @@ public final class Run {
         lastMode=mode;
         lastStrike=target;
         int before=kills;
-        guard=Math.min(12,guard+plan.guard);
+        guard+=plan.guard;
         focus-=plan.cost;
         if (mode==Attack.SKILL) { cooldown=plan.cooldown; skills++; }
         if (mode==Attack.POT) bombs--;
@@ -182,7 +184,7 @@ public final class Run {
                 board.tile[p]=SPENT;
                 runes++;
                 focus=3;
-                guard=Math.min(12,guard+3);
+                guard=Math.min(GUARD_CAP,guard+3);
                 stop=true;
                 log=runes==2?"Seals lit. The stairs are open.":"First seal lit. One more to go.";
                 break;
@@ -205,7 +207,7 @@ public final class Run {
     public boolean use(String action) {
         if (!playing()) return false;
         switch(action) {
-            case "wait": begin(); focus=Math.min(3,focus+1); guard=Math.min(12,guard+1); log="You brace for a turn."; break;
+            case "wait": begin(); focus=Math.min(3,focus+1); guard=Math.min(GUARD_CAP,guard+1); log="You brace for a turn."; break;
             case "heal":
                 if (potions<=0 || hp==max) return false;
                 begin(); potions--; hp=Math.min(max,hp+15); log="You drink a tonic."; break;

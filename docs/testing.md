@@ -27,9 +27,10 @@ The Gradle task `:core:replays` exports action scripts and JVM checkpoints to `c
 | 1 · Undertow, Shell plate, Lifeline, Shield oath | 98 / 465 | 100 / 414 | 99 / 407 |
 | 2 · Long draw, First blood, Snare wire, Deadeye | 84 / 368 | 96 / 378 | 94 / 370 |
 | 3 · Kindling, Overflow, Quick spark, Sunburst | 46 / 410 | 95 / 366 | 90 / 372 |
+| 4 · Undertow, Shell plate, Snare wire, Shield oath | 98 / 452 | 100 / 406 | 99 / 397 |
 | Classic · no talent tree | 42 / 458 | 39 / 432 | 89 / 418 |
 
-All 1,500 simulated runs terminated in victory or defeat within the 1,000-turn route budget. These are build viability checks. A routing algorithm with map knowledge cannot estimate a human win rate. Offensive magic on the short-range Vanguard is riskier and the automated Classic Weaver is stronger than the other two. For the 20–40 minute Expedition design target, the reference routes allow roughly 3–6 seconds per turn, including decisions, navigation and inventory. Auto-travel combines steps. Actual human completion time remains unmeasured. The summary reports active play time and excludes background or paused time.
+All 1,800 simulated runs terminated in victory or defeat within the 1,000-turn route budget. These are build viability checks. A routing algorithm with map knowledge cannot estimate a human win rate. Offensive magic on the short-range Vanguard is riskier and the automated Classic Weaver is stronger than the other two. For the 20–40 minute Expedition design target, the reference routes allow roughly 3–6 seconds per turn, including decisions, navigation and inventory. Auto-travel combines steps. Actual human completion time remains unmeasured. The summary reports active play time and excludes background or paused time.
 
 ## Hero directions
 
@@ -51,9 +52,29 @@ On that version all 22 public campaign replays passed, 16 Expedition and 6 Class
 
 Playing seed 17017 then exposed an offscreen marker that selected the wrong sprite rows after the atlas grew. The [corrected indicator](screenshots/edge.png) now uses square cells independent of the atlas height. The browser regression checks both the sprite coordinates and the tap destination.
 
+### Seed 17017 · Vanguard
+
+The same WebKit session at 440 × 956, DPR 3, stayed on [ec44a02](https://github.com/speccy88/pixel-dungeon-tactics/tree/ec44a02785a529d729175c3068d600529d251e8e) through the marker deployment. The route used the visible board and map, Undertow, Shell plate, Quick spark and Shield oath. It took [32m 50s](screenshots/seed17017-380.png), 479 turns, 54 kills, 49 skills and nine opened chests. The hero finished with 29/44 health. The clock includes time spent reviewing screenshots and two longer pauses outside the pause menu. It excludes time in the pause menu. This is one assisted playtest, not a human timing estimate.
+
+| Turn | Interaction | Observation |
+| --- | --- | --- |
+| 144 | Reload after a push onto spikes | Continued on floor two with 36 HP, facing northwest, cooldown 3. |
+| 417–418 | [Two lancers threaten 16](screenshots/seed17017-330.png) | [A step west](screenshots/seed17017-331.png) avoided both attacks. The adjacent wisp still dealt 5. |
+| 423–424 | [The same pair aims again](screenshots/seed17017-336.png) | [One step southeast](screenshots/seed17017-337.png) avoided both lines and put the lancers in a row for a collision. |
+| 469–470 | [Ram against the king](screenshots/seed17017-368.png) | No displacement. The attack dealt 11, staggered the king, canceled his attack and brought guard to 12. |
+| 474 | Reload during the first wave of reinforcements | Both sentries returned with the same positions, health and 9-damage warning. |
+| 477–479 | [The king and lancer aim for 23](screenshots/seed17017-378.png) | Ram interrupted the king, then a single ordinary hit ended the fight. Restart returned to turn zero. |
+
+The fourth-floor choice exposed a problem for a Vanguard without Long draw. [Snare wire](screenshots/snare.png) now gives basic attacks at least three tiles of reach so all heroes can pin enemies. Guard estimates now account for decay and the 12-point cap. After the final attack, a surviving lancer's warning was still on screen. [The corrected board](screenshots/seed17017-end.png) hides combat prompts and offers the title and run summary.
+
+Two extra browser replays passed on the local release in both engines.
+
+- `node tests/vanguard.mjs webkit` replays the [recorded inputs](../tests/vanguard.csv) through both interruptions, victory and restart. Its 382 checkpoints verify 11 saved fields. It compares the entire save at both reloads. A compass heading means a tap one cell away. An offset such as `@2:3` means two cells right and three down. Playback omits the original decision delays.
+- `node tests/snare.mjs chromium` takes the revised upgrade on seed 42 without Long draw and verifies reach after a fourth-floor reload. Both engines recorded seven three-tile hits on surviving targets and ended in victory on turn 449. Both scripts accept either engine and optional `TARGET` and `EVIDENCE` environment variables.
+
 ## Browser protocol
 
-The local eight-direction build passed 19 JVM tests and 16 runtime tests in each of Chromium and WebKit. The heading test compares eight distinct browser screenshots of the hero on the same tile with animation disabled. It checks that preview cancellation restores the exact pose and reloading returns to the final pose. The rules also test all three heroes in both modes and the original save format without a facing field. The [screenshots](screenshots) show the compiled release in Playwright WebKit at 440 × 956 and 744 × 1133 plus tablet landscape.
+The local release passed 22 JVM tests and 16 runtime tests in each of Chromium and WebKit. The heading test compares eight distinct browser screenshots of the hero on the same tile with animation disabled. It checks that preview cancellation restores the exact pose and reloading returns to the final pose. The rules also test all three heroes in both modes and the original save format without a facing field. The [screenshots](screenshots) show the compiled release in Playwright WebKit at 440 × 956 and 744 × 1133 plus tablet landscape.
 
 Use the commands in the [README](../README.md#build-and-test). Set `TARGET` to a deployed URL, including the final slash, to run the campaign and performance scripts against a remote build. Run the release tests on loopback because they intentionally stage defective and replacement service workers on isolated origins.
 

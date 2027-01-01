@@ -7,6 +7,63 @@ import static io.github.speccy88.tactics.Enemy.*;
 import static org.junit.Assert.*;
 
 public class CampaignTest {
+    @Test public void pendingAttacksDisappearWhenTheKingFalls() {
+        Run r=new Run(42,0,false);
+        r.enemies.clear();
+        Enemy boss=new Enemy(KING,r.p+1,5);
+        boss.hp=1;
+        Enemy lancer=new Enemy(PIKE,r.p-W,5);
+        r.enemies.add(boss);
+        r.enemies.add(lancer);
+        lancer.aim=r.p;
+        assertEquals(lancer.damage,r.warningDamage(r.p));
+        assertTrue(r.attack(Attack.BASIC,boss.p));
+        assertEquals(Run.VICTORY,r.state);
+        assertEquals(r.max,r.hp);
+        assertFalse(r.danger(r.p));
+        assertEquals(0,r.warningDamage(r.p));
+    }
+    @Test public void snareWireWorksOnMeleeBuildsAndKeepsLongerRanges() {
+        for (int hero=0;hero<3;hero++) for (int pick=0;pick<3;pick++) {
+            Run r=new Run(42,hero,false);
+            r.talents=1<<pick;
+            int before=Attack.reach(r,Attack.BASIC);
+            int skill=Attack.reach(r,Attack.SKILL);
+            r.talents|=1<<Builds.PIN;
+            assertEquals(Math.max(3,before),Attack.reach(r,Attack.BASIC));
+            assertEquals(skill,Attack.reach(r,Attack.SKILL));
+            r.enemies.clear();
+            int target=r.p+3;
+            r.board.tile[target]=FLOOR;
+            Enemy guard=new Enemy(MAUL,target,4);
+            r.enemies.add(guard);
+            Attack shot=new Attack(r,Attack.BASIC,target);
+            assertTrue(shot.valid());
+            assertEquals(1,shot.hits.get(0).pin);
+            assertTrue(r.attack(Attack.BASIC,target));
+            assertEquals(target,guard.p);
+            assertTrue(r.use("wait"));
+            assertEquals(2,distance(guard.p,r.p));
+            assertEquals(0,new Attack(r,Attack.BASIC,guard.p).hits.get(0).pin);
+        }
+        Run classic=new Run(42,0,true);
+        assertEquals(1,Attack.reach(classic,Attack.BASIC));
+        classic.depth=4;
+        assertEquals(2,Attack.reach(classic,Attack.BASIC));
+    }
+    @Test public void guardPreviewAccountsForDecayAndCapacity() {
+        for (int guard=0;guard<=12;guard++) {
+            Run r=new Run(42,0,false);
+            r.talents=1<<Builds.SHELL | 1<<Builds.OATH;
+            r.guard=guard;
+            Attack ram=new Attack(r,Attack.SKILL,r.p+1);
+            int start=Math.max(0,guard-1);
+            assertEquals(Math.min(8,12-start),ram.guard);
+            assertEquals(guard,r.guard);
+            assertTrue(r.attack(Attack.SKILL,r.p+1));
+            assertEquals(start+ram.guard,r.guard);
+        }
+    }
     @Test public void playEveryClassInBothModesResumeAndFinish() {
         for (boolean classic:new boolean[]{false,true}) for(int h=0;h<3;h++) {
             Explorer agent=new Explorer(42,h,classic);

@@ -210,6 +210,8 @@ dialog{height:fit-content}
 /* Reserve the same space for aiming as for the four basic actions. */
 footer{--dock:clamp(89px,10.7svh,105px)}
 #actions button{height:var(--dock)}
+#decision{height:var(--dock);align-items:center}
+#decision button{min-height:clamp(46px,7svh,70px)}
 #targeting{min-height:var(--dock);display:flex;flex-direction:column;justify-content:flex-end}
 #targeting .row{width:100%;margin:0 auto}
 #prediction{font-size:clamp(14px,1.78svh,17px);margin:0 auto 6px;line-height:1.14}

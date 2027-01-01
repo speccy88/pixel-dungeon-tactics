@@ -34,6 +34,8 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - name: Test the rules and replay the compiled campaign
         run: ./gradlew --no-daemon :core:test :web:buildWebReleaseBundle :web:testWebReleaseRuntime
+      - name: Replay the Vanguard's Snare wire build
+        run: node tests/snare.mjs chromium
       - name: Check the Pages root and exact source revision
         run: |
           test -f web/build/release/webapp/index.html

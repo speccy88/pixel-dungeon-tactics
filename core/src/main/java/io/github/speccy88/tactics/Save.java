@@ -68,7 +68,7 @@ public final class Save {
         r.max=Builds.health(r.hero)+(r.has(Builds.SHELL)?8:0);
         r.hp=number(j,"hp",0,r.max);
         require((r.hp==0)==(r.state==Run.DEFEAT));
-        r.guard=number(j,"guard",0,12); r.cooldown=number(j,"cooldown",0,r.has(Builds.QUICK)?2:3);
+        r.guard=number(j,"guard",0,Run.GUARD_CAP); r.cooldown=number(j,"cooldown",0,r.has(Builds.QUICK)?2:3);
         r.focus=number(j,"focus",0,3); r.potions=number(j,"potions",0,100); r.bombs=number(j,"bombs",0,100);
         r.food=number(j,"food",0,100); r.rations=number(j,"rations",0,100);
         r.kills=number(j,"kills",0,300); r.treasures=number(j,"treasures",0,100); r.skills=number(j,"skills",0,r.turn);

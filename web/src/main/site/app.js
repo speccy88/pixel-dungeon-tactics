@@ -214,8 +214,14 @@ function hud(message=view.log) {
   markers()
   $('conditions').innerHTML=(r.guard?'<span>'+icon(13)+r.guard+'</span>':'')+(r.classic?'<span>Food '+r.food+'</span>':'')+
     (danger?'<span class="threat">Move! '+danger+' incoming</span>':'')
-  $('descend').hidden=!(r.state || (r.tiles[r.p]==='>' && (r.classic || r.runes===2)))
-  $('descend').textContent=['Descend','Choose upgrade','Victory','Defeat'][r.state]
+  $('descend').hidden=!!r.state || r.tiles[r.p]!=='>' || !(r.classic || r.runes===2)
+  $('actions').hidden=!!r.state
+  $('decision').hidden=!r.state
+  if(r.state) {
+    $('review').textContent=r.state===1?'Choose upgrade':'Run summary'
+    msg(['','Floor cleared','Victory','Defeat'][r.state]+' · Turn '+r.turn)
+    return
+  }
   let goal='Find the golden stairs.'
   if(r.depth===view.limit)goal='Defeat the Drowned King.'
   else if(!r.classic && r.runes<2)goal=r.runes?'One more seal · Tap floor for map':'Find two seals · Tap floor for map'
@@ -509,7 +515,7 @@ function helpPanel(){
     '<h3>Classic</h3><p>Eight floors, no seals. Find stairs, rations and tonics. Your weapon improves every two floors. The Vanguard gains reach on floor three. At zero food you lose health. This mode has its own save.</p>'+
     '<h3>Move and fight</h3><p>Tap explored ground to travel. Tap an enemy in reach to attack. A new foe or trap stops travel. Tap the floor number for your map. Hold any tile to inspect it. Drag to pan, pinch to zoom. Tap a red edge marker to find a foe outside the screen.</p>'+
     '<h3>Plan a skill</h3><p>Choose your skill and tap a target. Teal marks range. Gold marks affected tiles. A bright star marks the landing tile. KO means the hit is lethal. Confirm to spend a turn, or cancel for free. Red tiles are struck next turn.</p>'+
-    '<p>Wait recovers two focus. Other ordinary actions restore one. Guard absorbs damage and fades by one per turn. Open Pack for supplies. A fire pot never burns you.</p>'+
+    '<p>Wait recovers two focus. Other ordinary actions restore one. Guard absorbs damage, fades by one each turn and caps at 12. Open Pack for supplies. A fire pot never burns you.</p>'+
     '<h3>Keyboard</h3><p>Arrows or WASD move. Space waits. Use Q for skills, I for Pack, L to inspect, M for map. Escape cancels. Pinch or use the wheel to zoom.</p>'+
     '<h3>Offline</h3><p>After the first load, check Settings for offline status. In Safari use Share, then Add to Home Screen. Export a run before switching browser or installation.</p>',
     {},'','Close',running?pause:dismiss)
@@ -598,6 +604,7 @@ $('import').addEventListener('change',async e=>{
 })
 function look(){
   interrupt()
+  if(current.state) return descend()
   looking=true; preview=null
   msg('Choose a tile to inspect.')
   $('actions').hidden=true; $('targeting').hidden=false
@@ -621,6 +628,7 @@ function bind(){
   on('wait',()=>{interrupt();perform('wait')});on('skill',()=>aim(1))
   on('pack',pack);on('look',look)
   on('recenter',center);on('descend',descend)
+  on('toTitle',goHome);on('review',descend)
   on('cancel',cancel);on('confirm',commit)
   // WebKit may synthesize a click on a new dialog underneath the release point.
   // Board gestures are dispatched on pointerup only. A new press resets ownership.
@@ -645,7 +653,8 @@ function bind(){
     const w=catalog.width
     const dirs={arrowleft:-1,a:-1,arrowright:1,d:1,arrowup:-w,w:-w,arrowdown:w,s:w}
     const hotkeys={q:()=>aim(1),i:pack,m:mapPanel,l:look,' ':()=>perform('wait'),escape:pause,enter:descend}
-    if (preview || looking) {
+    if (current.state && ['q',' ','l'].includes(key)) descend()
+    else if (preview || looking) {
       if (key==='escape') cancel()
       else if(key==='enter') commit()
       else if (dirs[key]) tap(current.p+dirs[key])

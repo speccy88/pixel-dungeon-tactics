@@ -10,7 +10,8 @@ public final class Monsters {
 
     public static IntArray area(Run r,Enemy e) {
         IntArray out=new IntArray();
-        if (e.aim<0) return out;
+        // Pending aims remain in the save, but no attacks resolve after play ends.
+        if (!r.playing() || e.aim<0) return out;
         if (e.type==KING && e.pattern==0 && e.stage>0) {
             // Late in the fight, break both axes of a telegraphed cross.
             for(int d: new int[]{-1,1,-W,W}) {

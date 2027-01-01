@@ -17,7 +17,7 @@ public final class Builds {
         "Deal 3 extra damage to enemies at full health.",
         "Skills hit the tiles next to the target for 4 damage too.",
         "Heal 1 health for every enemy you defeat.",
-        "Basic attacks from 3 or more tiles away pin enemies for one turn.",
+        "Basic attacks reach at least 3 tiles and pin for a turn at 3+.",
         "Your skill costs one less focus and recharges one turn sooner.",
         "Gain 3 guard every time you hit an adjacent foe. Melee hits deal +3.",
         "All basic attacks deal +2 damage. Ranged hits gain another +1.",
