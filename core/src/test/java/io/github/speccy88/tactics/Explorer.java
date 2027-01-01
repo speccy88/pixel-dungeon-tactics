@@ -110,7 +110,14 @@ final class Explorer {
             for (int i=0;i<SIZE;i++) if(r.board.tile[i]==CHEST && distance(i,r.p)<6 && walkTo(i)) return;
         }
         if (r.classic && r.food<28 && (r.depth<r.limit() || r.food==0 || near==null) && act("eat",0)) return;
-        if (r.hp<=Math.min(r.max-15,15) && act("heal",0)) return;
+        // If no safe dodge exists, count adjacent attackers as well as the
+        // marked tiles. Spending a partly effective tonic can prevent a KO.
+        int incoming=r.warningDamage(r.p);
+        for(Enemy e:r.enemies) {
+            if ((e.type==WISP || e.type==GEL || e.type==BAT) && e.ready()
+                    && r.board.visible[e.p] && r.board.adjacent(e.p,r.p)) incoming+=e.damage;
+        }
+        if ((r.hp<=Math.min(r.max-15,15) || incoming>=r.hp+r.guardAfterDecay()) && act("heal",0)) return;
         if (near!=null) {
             if (r.cooldown==0 && r.focus>=1) {
                 int best=-1,score=-1;

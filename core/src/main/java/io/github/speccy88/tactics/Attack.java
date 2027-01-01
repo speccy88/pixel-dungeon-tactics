@@ -53,19 +53,21 @@ public final class Attack {
         int d=distance(r.p,target);
         if (mode==BASIC) {
             for (int i=1;i<d;i++) {
-                if (r.enemy(onRay(r.p,target,i))!=null) {
+                int c=onRay(r.p,target,i);
+                if (r.board.visible[c] && r.enemy(c)!=null) {
                     problem="Another foe blocks the shot.";
                     return;
                 }
             }
             cells.add(target);
         } else if (mode==SKILL && r.hero==1) {
-            int previous=r.p;
-            for (int i=1;i<=range;i++) {
-                int c=onRay(r.p,target,i);
-                if(!r.board.adjacent(previous,c) || !r.board.visible[c]) break;
-                cells.add(c);
-                previous=c;
+            IntArray beam=r.board.beam(r.p,target,range);
+            for (int i=0;i<beam.size;i++) {
+                int c=beam.get(i);
+                // A wall shadow can cover an intermediate tile on a clear
+                // shot. Never light or hit that tile, or extend into fog.
+                if (r.board.visible[c]) cells.add(c);
+                else if (i>=d) break;
             }
         } else if (mode==POT || r.hero==2) {
             splash(r);

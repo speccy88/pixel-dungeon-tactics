@@ -104,6 +104,79 @@ public class RuleTest {
         r.board.visible[r.p+2]=false; r.cooldown=0; r.focus=3;
         a=new Attack(r,1,e.p); assertEquals(0,a.hits.get(0).stun);
     }
+    @Test public void aVisibleSkewerTargetSurvivesTheShadowOfACorner() {
+        // The two approaches to the stairs from the live Ranger run.
+        for(int start:new int[]{9,10}) {
+            Run r=new Run(7441133,1,false);
+            r.enemies.clear();
+            r.p=at(start,4);
+            r.board.reveal(r.p);
+            int target=at(start==9?15:13,5),shadow=at(12,5);
+            assertTrue(r.board.visible[target]);
+            assertTrue(r.board.open(shadow));
+            assertFalse(r.board.visible[shadow]);
+            Enemy bat=new Enemy(BAT,target,1),hidden=new Enemy(MAUL,shadow,1);
+            r.enemies.add(bat);
+            r.enemies.add(hidden);
+            String before=Save.write(r);
+            if(start==10)assertTrue(new Attack(r,Attack.BASIC,target).valid());
+            Attack shot=new Attack(r,Attack.SKILL,target);
+            assertTrue(shot.problem,shot.valid());
+            assertTrue(shot.cells.contains(target));
+            assertFalse(shot.cells.contains(shadow));
+            assertEquals(1,shot.hits.size());
+            assertEquals(8,shot.hits.get(0).damage);
+            assertEquals(before,Save.write(r));
+            assertTrue(r.attack(Attack.SKILL,target));
+            assertEquals(0,bat.hp);
+            assertEquals(hidden.max,hidden.hp);
+            assertEquals(0,hidden.pin);
+            assertEquals(1,r.turn);
+            // Replacing that shadow with genuine cover must stop the same shot.
+            r.board.tile[shadow]=COLUMN;
+            r.board.reveal(r.p);
+            r.cooldown=0; r.focus=3;
+            r.enemies.clear();r.enemies.add(new Enemy(BAT,target,1));
+            assertFalse(r.board.visible[target]);
+            assertFalse(new Attack(r,Attack.SKILL,target).valid());
+        }
+    }
+    @Test public void visibleTargetsAndReturnFireShareALineInEveryOctant() {
+        int samples=0;
+        int[] angles=new int[8];
+        for(int seed=1;seed<=10;seed++) {
+            Run r=new Run(seed,1,false);
+            for(int p=0;p<SIZE;p+=11) if(r.board.open(p)) {
+                r.p=p;
+                r.board.reveal(p);
+                for(int c=0;c<SIZE;c++) if(Attack.inRange(r,Attack.SKILL,c)) {
+                    r.enemies.clear();
+                    Enemy bow=new Enemy(BOW,c,1);
+                    bow.aim=p;
+                    r.enemies.add(bow);
+                    Attack shot=new Attack(r,Attack.SKILL,c);
+                    assertTrue(shot.valid());
+                    assertTrue(shot.cells.contains(c));
+                    for(int lit:shot.cells.toArray()) assertTrue(r.board.visible[lit]);
+                    assertTrue(Monsters.area(r,bow).contains(p));
+                    angles[Facing.toward(p,c,-1)]++;
+                    samples++;
+                }
+            }
+        }
+        for(int count:angles) assertTrue(count>0);
+        assertTrue(samples>10000);
+    }
+    @Test public void aTelegraphedRayContainsTheTileItAimedAt() {
+        Run r=new Run(7441133,1,false);
+        r.p=at(5,8);
+        r.board.reveal(r.p);
+        Enemy bow=new Enemy(BOW,at(3,2),1);
+        bow.aim=r.p;
+        assertTrue(r.board.visible[bow.p]);
+        assertTrue(r.board.clear(bow.p,r.p));
+        assertTrue(Monsters.area(r,bow).contains(r.p));
+    }
     @Test public void skullArcherGivesOneTurnToDodge() {
         Run r=new Run(102,1,false); r.enemies.clear();
         Enemy e=new Enemy(BOW,r.p+3,1); r.enemies.add(e);

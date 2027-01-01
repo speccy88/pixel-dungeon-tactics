@@ -55,6 +55,21 @@ public final class Board {
         return true;
     }
 
+    /** Trace one straight ray through an aim point. Rounding a second line
+     * to each intermediate cell can move that line into a neighboring wall. */
+    public IntArray beam(int from,int target,int range) {
+        IntArray result=new IntArray(range);
+        int d=distance(from,target),previous=from;
+        for(int i=1;i<=range;i++) {
+            int c=onRay(from,target,i);
+            if (!adjacent(previous,c)) break;
+            if (i>d && !clear(from,c)) break;
+            result.add(c);
+            previous=c;
+        }
+        return result;
+    }
+
     /** Newly seen spikes are a hard stop even if they are off the planned path. */
     public boolean reveal(int p) {
         Arrays.fill(visible,false);

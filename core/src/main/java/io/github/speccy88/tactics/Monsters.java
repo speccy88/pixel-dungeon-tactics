@@ -23,11 +23,7 @@ public final class Monsters {
                 }
             }
         } else if (e.type==BOW || e.type==PIKE || e.type==KING && e.pattern==0) {
-            for(int i=1;i<=SIGHT;i++) {
-                int c=onRay(e.p,e.aim,i);
-                if (!r.board.open(c) || !r.board.clear(e.p,c)) break;
-                out.add(c);
-            }
+            return r.board.beam(e.p,e.aim,SIGHT);
         } else {
             for(int j=-1;j<=1;j++) for(int i=-1;i<=1;i++) {
                 int c=at(x(e.aim)+i,y(e.aim)+j);

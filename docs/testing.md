@@ -9,10 +9,10 @@ The JVM tests cover 250 seeds in both modes (3,250 floors), wall and spike colli
 | Mode | Hero | Turns | Resumed at turn | Kills | Hero skills |
 | --- | --- | ---: | ---: | ---: | ---: |
 | Expedition | Vanguard | 382 | 156 | 54 | 41 |
-| Expedition | Ranger | 388 | 156 | 57 | 59 |
+| Expedition | Ranger | 383 | 153 | 57 | 60 |
 | Expedition | Weaver | 376 | 158 | 55 | 51 |
 | Classic | Vanguard | 423 | 84 | 68 | 62 |
-| Classic | Ranger | 433 | 86 | 68 | 67 |
+| Classic | Ranger | 438 | 83 | 69 | 70 |
 | Classic | Weaver | 398 | 85 | 68 | 67 |
 
 The Gradle task `:core:replays` exports action scripts and JVM checkpoints to `core/build/replay/`. The Playwright tests start through the public title and seed controls. They read the saved slot after every command and compare all fields to the JVM checkpoint. The release contains no test API, starting snapshot or level-skip feature. Browser reports count fire pots in the combined cast count. The in-game summary counts only hero skills.
@@ -23,14 +23,14 @@ The Gradle task `:core:replays` exports action scripts and JVM checkpoints to `c
 
 | Route | Vanguard | Ranger | Weaver |
 | --- | ---: | ---: | ---: |
-| 0 · Long draw, Shell plate, Lifeline, Deadeye | 99 / 391 | 98 / 398 | 98 / 383 |
-| 1 · Undertow, Shell plate, Lifeline, Shield oath | 98 / 465 | 100 / 414 | 99 / 407 |
-| 2 · Long draw, First blood, Snare wire, Deadeye | 84 / 368 | 96 / 378 | 94 / 370 |
-| 3 · Kindling, Overflow, Quick spark, Sunburst | 46 / 410 | 95 / 366 | 90 / 372 |
-| 4 · Undertow, Shell plate, Snare wire, Shield oath | 98 / 452 | 100 / 406 | 99 / 397 |
-| Classic · no talent tree | 42 / 458 | 39 / 432 | 89 / 418 |
+| 0 · Long draw, Shell plate, Lifeline, Deadeye | 99 / 392 | 96 / 396 | 98 / 384 |
+| 1 · Undertow, Shell plate, Lifeline, Shield oath | 97 / 466 | 100 / 411 | 99 / 408 |
+| 2 · Long draw, First blood, Snare wire, Deadeye | 90 / 368 | 96 / 376 | 94 / 371 |
+| 3 · Kindling, Overflow, Quick spark, Sunburst | 47 / 413 | 97 / 362 | 90 / 374 |
+| 4 · Undertow, Shell plate, Snare wire, Shield oath | 98 / 453 | 100 / 404 | 99 / 399 |
+| Classic · no talent tree | 47 / 463 | 87 / 423 | 88 / 419 |
 
-All 1,800 simulated runs terminated in victory or defeat within the 1,000-turn route budget. These are build viability checks. A routing algorithm with map knowledge cannot estimate a human win rate. Offensive magic on the short-range Vanguard is riskier and the automated Classic Weaver is stronger than the other two. For the 20–40 minute Expedition design target, the reference routes allow roughly 3–6 seconds per turn, including decisions, navigation and inventory. Auto-travel combines steps. Actual human completion time remains unmeasured. The summary reports active play time and excludes background or paused time.
+All 1,800 simulated runs terminated in victory or defeat within the 1,000-turn route budget. These are build viability checks. A routing algorithm with map knowledge cannot estimate a human win rate. Offensive magic on the short-range Vanguard is riskier, and the automated Classic Vanguard wins less often than the two ranged heroes. For the 20–40 minute Expedition design target, the reference routes allow roughly 3–6 seconds per turn, including decisions, navigation and inventory. Auto-travel combines steps. Actual human completion time remains unmeasured. The summary reports active play time and excludes background or paused time.
 
 ## Hero directions
 
@@ -70,7 +70,7 @@ The fourth-floor choice exposed a problem for a Vanguard without Long draw. [Sna
 Two extra browser replays passed on the local release in both engines.
 
 - `node tests/vanguard.mjs webkit` replays the [recorded inputs](../tests/vanguard.csv) through both interruptions, victory and restart. Its 382 checkpoints verify 11 saved fields. It compares the entire save at both reloads. A compass heading means a tap one cell away. An offset such as `@2:3` means two cells right and three down. Playback omits the original decision delays.
-- `node tests/snare.mjs chromium` takes the revised upgrade on seed 42 without Long draw and verifies reach after a fourth-floor reload. Both engines recorded seven three-tile hits on surviving targets and ended in victory on turn 449. Both scripts accept either engine and optional `TARGET` and `EVIDENCE` environment variables.
+- `node tests/snare.mjs chromium` takes the revised upgrade on seed 42 without Long draw and verifies reach after a fourth-floor reload. Both engines recorded seven three-tile hits on surviving targets and ended in victory on turn 442. Both scripts accept either engine and optional `TARGET` and `EVIDENCE` environment variables.
 
 ## Interruptions and file transfer
 
@@ -86,9 +86,19 @@ The local release passed the following additional tests using the regular title 
 - `node tests/taps.mjs` checks 25 points inside the lime drop tile after zoom, spaced from 7% to 93% on both axes. A tap on an empty tile separates each pair. Across four viewport sizes, both orientations and both engines, 400 taps selected the intended preview and 400 cleared it. Cancel kept the starting state identical. One emulated touch followed by a simulated compatibility click spent one turn in each of eight contexts.
 - `EVIDENCE=build/boss node tests/vanguard.mjs webkit` captures two unmodified exports at the start of floor five and under fire. `node tests/transfer.mjs chromium` imports both in separate fresh tablet contexts, rotates, reloads and plays to victory. Both transfers from WebKit won on turn 479 with 29 HP. Swap the two engine names to test the other direction. These test saves come from accelerated play.
 
+## Shots beside cover
+
+In a touch playtest of [b266092](https://github.com/speccy88/pixel-dungeon-tactics/tree/b266092ccdc940015d6b2cc14325371d2ae23d2f) on WebKit at 744 × 1133, the Ranger could see a bat beside the first stairs on seed 7441133. Skewer stopped early. Tracing to each intermediate tile separately could round the shot into a neighboring wall. The same issue could leave an enemy warning short of the marked tile.
+
+The shared ray now checks each step of the shot through its destination. It cannot pass through a wall, and cells in shadow are excluded from the skill’s highlights and damage. A hidden monster no longer discloses its presence by blocking a basic shot. The JVM regression checks over 10,000 visible positions in all eight directions and a separate case with a hidden enemy and a solid pillar.
+
+Run `node tests/corner.mjs webkit` to replay the first 65 turns. The [turn 49 shot](screenshots/ranger-49.png) hits two enemies for 16 and costs 6 health from return fire. On turn 62, cancel a six-tile shot. On turn 64 reload, Continue and [target the bat](screenshots/ranger-64.png) again. Skewer deals 8. The burning archer falls before firing.
+
+The correction also makes the archer’s 7-damage warning reach the Vanguard on turn 257 of seed 17017. The same inputs absorb the shot with guard on turn 258. Seven guard checkpoints changed. The rest of the route, including the win, is identical. On Classic seed 42, the test player was trapped with 18 health, facing a 15-damage shot and a 7-damage adjacent enemy. The tester now drinks a tonic in that situation even if it would waste some healing. The Ranger wins with 2 HP. Healing amounts and enemy damage are unchanged.
+
 ## Browser protocol
 
-The local release passed 22 JVM tests and 17 runtime tests in each of Chromium and WebKit. The heading test compares eight distinct browser screenshots of the hero on the same tile with animation disabled. It checks that preview cancellation restores the exact pose and reloading returns to the final pose. The rules also test all three heroes in both modes and the original save format without a facing field. The [screenshots](screenshots) show the compiled release in Playwright WebKit at 440 × 956 and 744 × 1133 plus tablet landscape.
+The local release passed 25 JVM tests and 17 runtime tests in each of Chromium and WebKit. The heading test compares eight distinct browser screenshots of the hero on the same tile with animation disabled. It checks that preview cancellation restores the exact pose and reloading returns to the final pose. The rules also test all three heroes in both modes and the original save format without a facing field. The [screenshots](screenshots) show the compiled release in Playwright WebKit at 440 × 956 and 744 × 1133 plus tablet landscape.
 
 Use the commands in the [README](../README.md#build-and-test). Set `TARGET` to a deployed URL, including the final slash, to run the campaign and performance scripts against a remote build. Run the release tests on loopback because they intentionally stage defective and replacement service workers on isolated origins.
 

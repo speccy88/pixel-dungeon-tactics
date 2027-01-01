@@ -36,6 +36,8 @@ jobs:
         run: ./gradlew --no-daemon :core:test :web:buildWebReleaseBundle :web:testWebReleaseRuntime
       - name: Replay the Vanguard's Snare wire build
         run: node tests/snare.mjs chromium
+      - name: Check Ranger and archer shots beside cover
+        run: node tests/corner.mjs chromium
       - name: Check the Pages root and exact source revision
         run: |
           test -f web/build/release/webapp/index.html

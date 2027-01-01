@@ -67,6 +67,8 @@ try {
       }
       assert.deepEqual(fields.map(k=>r[k]??(k==='facing'?3:null)),values.map(Number),row)
       if (sequence.includes('reload')) assert.deepEqual(r,previous)
+      // This archer's ray passes a corner. The guard column must reflect its hit.
+      if (step===212) assert.match(await p.innerText('#conditions'),/7 incoming/)
       if (step===373 || step===374) assert.match(await p.innerText('#conditions'),/9 incoming/)
       if (step===368) assert.match(await p.innerText('#prediction'),/11 damage · stagger · \+8 guard/)
       if (step===380) {
