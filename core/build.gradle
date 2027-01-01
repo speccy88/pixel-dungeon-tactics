@@ -1,0 +1,33 @@
+dependencies {
+    api 'com.badlogicgames.gdx:gdx:1.14.0'
+    testImplementation 'junit:junit:4.13.2'
+}
+test {
+    testLogging { events 'passed', 'failed', 'skipped' }
+}
+
+tasks.register('simulate', JavaExec) {
+    group = 'verification'
+    description = 'Run the deterministic route tester. Pass --args="100 1 expedition" for a seed sweep.'
+    dependsOn testClasses
+    systemProperty 'tactics.build', project.findProperty('kit') ?: '0'
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'io.github.speccy88.tactics.Explorer'
+    args '1','527','expedition'
+}
+
+// Export legal actions, never snapshots or injected game state, for browser playback.
+['expedition','classic'].each { mode ->
+    tasks.register('replay' + mode.capitalize(), JavaExec) {
+        group = 'verification'
+        dependsOn testClasses
+        classpath = sourceSets.test.runtimeClasspath
+        mainClass = 'io.github.speccy88.tactics.Explorer'
+        def output = layout.buildDirectory.dir('replay/' + mode)
+        inputs.files(sourceSets.test.runtimeClasspath)
+        outputs.dir(output)
+        doFirst { output.get().asFile.mkdirs() }
+        args '1', '42', mode, 'build/replay/' + mode + '/route'
+    }
+}
+tasks.register('replays') { dependsOn 'replayExpedition', 'replayClassic' }

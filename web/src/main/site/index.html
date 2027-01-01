@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#070c21">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Tactics">
+  <meta name="revision" content="@REVISION@">
+  <meta name="description" content="Lead a lone hero through the flooded citadel. A single-player, turn-based pixel art dungeon adventure.">
+  <title>Pixel Dungeon Tactics</title>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="apple-touch-icon" href="./art/icon-180.png">
+  <link rel="icon" type="image/png" href="./art/icon-192.png">
+  <link rel="preload" href="./fonts/Jersey15-Regular.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="preload" href="./scripts/gdx.wasm.js" as="script">
+  <link rel="stylesheet" href="./style.css">
+  <script src="./tactics.js" defer></script>
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+<main id="app">
+  <section id="game" aria-label="Dungeon" hidden>
+    <header class="hud">
+      <div class="hud-row">
+        <button id="hero" aria-label="Hero and talents" class="frame square"><img src="./art/hero0.webp" alt=""></button>
+        <div id="life" role="meter" aria-label="Health">
+          <div><i class="icon i6"></i><span id="hp"></span></div>
+          <div class="track"><div id="bar"></div></div>
+        </div>
+        <div id="focus"><i class="icon i7"></i><i class="icon i7"></i><i class="icon i7"></i></div>
+        <button id="map" aria-label="Map and objectives"><i class="icon i8"></i><span id="floor"></span></button>
+        <button id="menu" class="frame square" aria-label="Game menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18M3 12h18M3 19h18" fill="none" stroke="currentColor" stroke-width="2.7"/></svg></button>
+      </div>
+    </header>
+    <div id="stage">
+      <canvas id="canvas" width="2" height="2" aria-hidden="true"></canvas>
+      <div id="touch" role="application" aria-label="Dungeon map. Tap a tile to move or attack. Hold to inspect."></div>
+      <div id="effects" aria-hidden="true"></div>
+      <div id="forecast" aria-hidden="true"></div>
+      <div id="conditions"></div>
+      <button id="find" class="frame" aria-label="Find enemy" hidden><span></span><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 3 2 16h6v5h8v-5h6Z"/></svg></button>
+      <button id="recenter" class="frame square" aria-label="Center on hero" hidden><svg viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2"><circle cx="12" cy="12" r="7"/><path d="M12 0v7m0 10v7M0 12h7m10 0h7"/><circle cx="12" cy="12" r="1"/></svg></button>
+      <button id="descend" class="gold" hidden>Descend</button>
+    </div>
+    <footer>
+      <div id="message" class="divider" role="status"></div>
+      <div id="actions" class="row">
+        <button id="skill" class="frame"><i id="ability-icon" class="icon"></i><span id="skillname">Ram</span><b id="cooldown"></b></button>
+        <button id="wait" class="frame"><i class="icon i1"></i>Wait</button>
+        <button id="pack" class="frame"><i class="icon i2"></i>Pack</button>
+        <button id="look" class="frame"><i class="icon i3"></i>Look</button>
+      </div>
+      <div id="targeting" hidden>
+        <div id="prediction" aria-live="polite"></div>
+        <div class="row">
+          <button id="cancel" class="frame">Cancel</button>
+          <button id="confirm" class="gold">Use skill</button>
+        </div>
+      </div>
+    </footer>
+  </section>
+  <section id="home" aria-label="Title screen">
+    <picture class="scene">
+      <source media="(orientation: landscape)" srcset="./art/wide.webp">
+      <img src="./art/title.webp" alt="">
+    </picture>
+    <div class="title-side">
+      <h1><img src="./art/wordmark.webp" alt="Pixel Dungeon Tactics"></h1>
+      <div class="start">
+        <div id="startup" role="status">Opening the gates…</div>
+        <div id="start-buttons" hidden>
+          <button id="continue" class="gold" hidden>Continue</button>
+          <div id="modes">
+            <button id="expedition" class="gold"><i class="icon i9"></i>Expedition</button>
+            <button id="classic" class="frame">Classic</button>
+          </div>
+          <div class="links"><button id="help">How to play</button><span class="diamond"></span><button id="settings">Settings</button></div>
+        </div>
+      </div>
+    </div>
+  </section>
+  <dialog id="dialog" aria-labelledby="dialog-title">
+    <section class="panel">
+      <h2 id="dialog-title" tabindex="-1"></h2>
+      <div class="rule"><span class="diamond"></span></div>
+      <div id="content"></div>
+      <div id="commands"></div>
+      <button id="close" class="divider">Cancel</button>
+    </section>
+  </dialog>
+  <aside id="report" role="alert" hidden></aside>
+  <input id="import" type="file" accept=".json,application/json" hidden>
+</main>
+<noscript>This game needs JavaScript enabled.</noscript>
+</body>
+</html>

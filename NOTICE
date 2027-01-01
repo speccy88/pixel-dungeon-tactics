@@ -1,0 +1,36 @@
+Pixel Dungeon Tactics, 2027. An unofficial, independent single-player game.
+Source and original artwork distributed under GPL-3.0-or-later. No warranty.
+
+Pixel Dungeon, Copyright (C) 2012-2015 Oleg Dolya (Watabou)
+Shattered Pixel Dungeon, Copyright (C) 2014-2026 Evan Debenham and contributors
+TeaVM web ports by glassesmonkey (alex) and broqdev.
+The web compiler and launcher use modified code from glassesmonkey. Release
+testing, browser lifecycle and save practices draw on broqdev's port.
+No Shattered game content, character art, sounds, music or saves are included.
+Original game and contributor credits
+https://github.com/00-Evan/shattered-pixel-dungeon
+https://github.com/glassesmonkey/shattered-pixel-dungeon-web
+https://github.com/broqdev/shattered-pixel-dungeon
+
+libGDX, gdx-teavm and TeaVM are distributed under the Apache License 2.0.
+Jersey 15, Copyright 2023 The Soft Type Project Authors. SIL OFL 1.1.
+For the full acknowledgements and modifications see docs/credits.md in the source.
+
+libGDX gdx2d is copyright 2010 Mario Zechner and Nathan Sweet.
+jMultiplatform by xpenatan uses Apache License 2.0.
+The gdx-teavm graphics module also includes stb_image by Sean Barrett
+and a build of the Emscripten runtime. See licenses/Web-runtime.txt.
+
+TeaVM 0.14.0 notice follows.
+This product includes software developed by Alexey Andreev
+(http://teavm.org).
+
+
+This product includes software developed by The Apache Software
+Foundation (http://www.apache.org/).
+
+=============================================================================
+= NOTICE file corresponding to section 4d of the Apache License Version 2.0 =
+=============================================================================
+This product includes software developed by
+Joda.org (http://www.joda.org/).

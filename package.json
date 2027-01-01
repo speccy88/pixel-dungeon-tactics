@@ -1,0 +1,15 @@
+{
+  "name": "pixel-dungeon-tactics",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "./gradlew :web:buildWebReleaseBundle",
+    "test": "./gradlew :core:test :web:testWebReleaseRuntime",
+    "serve": "node tools/serve.mjs",
+    "qa": "node tests/gameplay.mjs",
+    "matrix": "./gradlew :core:replays :web:buildWebReleaseBundle && node tests/matrix.mjs",
+    "bench": "node tests/performance.mjs"
+  },
+  "devDependencies": { "playwright": "1.66.1" }
+}

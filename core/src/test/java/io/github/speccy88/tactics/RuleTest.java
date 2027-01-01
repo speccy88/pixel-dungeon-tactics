@@ -1,0 +1,109 @@
+package io.github.speccy88.tactics;
+
+import com.badlogic.gdx.utils.IntArray;
+import org.junit.Test;
+import java.util.HashSet;
+import static io.github.speccy88.tactics.Board.*;
+import static io.github.speccy88.tactics.Enemy.*;
+import static org.junit.Assert.*;
+
+public class RuleTest {
+    @Test public void roomsAlwaysConnect() {
+        HashSet<String> layouts=new HashSet<>();
+        for(int seed=1;seed<=250;seed++) for(boolean classic:new boolean[]{false,true}) {
+            Run r=new Run(seed,seed%3,classic);
+            for(int f=1;f<=r.limit();f++) {
+                r.depth=f;
+                new FloorBuilder(r).create();
+                Board b=r.board;
+                layouts.add(new String(b.tile));
+                HashSet<Integer> positions=new HashSet<>();
+                for(Enemy e:r.enemies) {
+                    assertTrue(b.open(e.p)); assertNotEquals(r.p,e.p); assertTrue(positions.add(e.p));
+                }
+                int n=0;
+                for(int c=0;c<SIZE;c++) if(b.tile[c]==RUNE || b.tile[c]==STAIRS) {
+                    n++;
+                    assertTrue("stranded "+seed+" "+f+" "+c,b.path(r.p,c,null,false).size>0);
+                }
+                assertEquals(f==r.limit()?0:classic?1:3,n);
+            }
+        }
+        assertTrue(layouts.size()>2500);
+    }
+    @Test public void spikesAndLandingAreTheSameInPreviewAndPlay() {
+        Run r=new Run(38241,0,false);
+        String start=Save.write(r);
+        int p=r.p;
+        Attack a=new Attack(r,Attack.SKILL,p+1);
+        assertTrue(a.valid()); assertEquals(p+3,a.landing); assertEquals(p+3,a.hits.get(0).trap);
+        assertEquals(13,a.hits.get(0).damage); assertEquals(2,a.cost);
+        assertEquals(start,Save.write(r));
+        assertTrue(r.attack(Attack.SKILL,p+1));
+        assertEquals(1,r.kills); assertEquals(1,r.turn); assertEquals(FLOOR,r.board.tile[p+3]);
+        assertEquals(1,r.focus); assertEquals(3,r.cooldown);
+        assertFalse(r.attack(Attack.SKILL,p+1)); assertEquals(1,r.turn);
+        Run restored=Save.read(Save.write(r));
+        assertEquals(Save.write(r),Save.write(restored));
+    }
+    @Test public void allKitsReadyOnFirstTurnAndCancelIsFree() {
+        for(int h=0;h<3;h++) {
+            Run r=new Run(527,h,false);
+            String before=Save.write(r);
+            for(int t=0;t<SIZE;t++) {
+                Attack a=new Attack(r,1,t);
+                for(int c:a.cells.toArray()) assertTrue(r.board.visible[c]);
+                if(!r.board.visible[t]) assertFalse(a.valid());
+            }
+            assertEquals(before,Save.write(r));
+            assertTrue(r.attack(1,r.p+1)); assertEquals(1,r.turn);
+            assertEquals(Save.write(r),Save.write(Save.read(Save.write(r))));
+        }
+    }
+    @Test public void wallAndFogDoNotLeak() {
+        Run r=new Run(65,0,false); r.enemies.clear();
+        Enemy e=new Enemy(MAUL,r.p+1,1); r.enemies.add(e);
+        r.board.tile[r.p+2]=COLUMN; r.board.reveal(r.p);
+        Attack a=new Attack(r,1,e.p);
+        assertEquals(r.p+1,a.landing); assertEquals(1,a.hits.get(0).stun);
+        assertTrue(r.attack(1,e.p)); assertEquals(6,e.hp); assertEquals(-1,e.aim);
+        r.board.visible[r.p+2]=false; r.cooldown=0; r.focus=3;
+        a=new Attack(r,1,e.p); assertEquals(0,a.hits.get(0).stun);
+    }
+    @Test public void skullArcherGivesOneTurnToDodge() {
+        Run r=new Run(102,1,false); r.enemies.clear();
+        Enemy e=new Enemy(BOW,r.p+3,1); r.enemies.add(e);
+        int hp=r.hp;
+        r.use("wait"); assertTrue(r.danger(r.p)); assertEquals(hp,r.hp);
+        assertFalse(r.walk(r.p-1,false));
+        assertTrue(r.walk(r.p-W,false)); assertEquals(hp,r.hp); assertEquals(-1,e.aim);
+        r.use("wait"); r.use("wait"); assertTrue(r.danger(r.p));
+        r.use("wait"); assertTrue(r.hp<hp);
+    }
+    @Test public void travelCannotWalkOntoKnownSpikes() {
+        Run r=new Run(53,0,false); r.enemies.clear();
+        int trap=r.p+3;
+        assertEquals(0,r.path(trap).size);
+        assertFalse(r.path(trap+1).contains(trap));
+        r.walk(r.p+1,false);r.walk(r.p+1,false);
+        assertFalse(r.walk(trap,false));assertEquals(2,r.turn);
+        assertTrue(r.walk(trap,true));assertEquals(29,r.hp);
+    }
+    @Test public void restoreRejectsInvalidVersionsAndAlteredWorlds() {
+        Run r=new Run(401,0,false); String s=Save.write(r);
+        for (String bad:new String[]{s.substring(0,100),s.replace("\"hp\":36","\"hp\":999"),s.replace("\"version\":1","\"version\":6"),
+                s.replace('#','.'),s.replace("\"talents\":0","\"talents\":1"),s.replace("\"p\":","\"garbage\":"),"{}",s+s})
+            assertThrows(RuntimeException.class,()->Save.read(bad));
+        assertEquals(s,Save.write(r));
+    }
+    @Test public void bothModesKeepTheirOwnRules() {
+        Run c=new Run(123,0,true); Run e=new Run(123,0,false);
+        String classic=Save.write(c);
+        assertFalse(e.use("eat")); assertFalse(c.choose(0));
+        e.attack(1,e.p+1); assertEquals(classic,Save.write(c));
+        assertEquals(85,e.food); c.attack(1,c.p+1);assertEquals(84,c.food);
+        assertEquals(8,c.limit());assertEquals(5,e.limit());
+        assertTrue(Save.read(Save.write(c)).classic);
+        assertFalse(Save.read(Save.write(e)).classic);
+    }
+}

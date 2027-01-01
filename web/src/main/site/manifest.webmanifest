@@ -1,0 +1,16 @@
+{
+  "id": "./",
+  "name": "Pixel Dungeon Tactics",
+  "short_name": "Tactics",
+  "start_url": "./",
+  "scope": "./",
+  "theme_color": "#070c21",
+  "background_color": "#070c21",
+  "display": "standalone",
+  "orientation": "any",
+  "icons": [
+    {"src":"./art/icon-192.png","type":"image/png","sizes":"192x192"},
+    {"src":"./art/icon-512.png","type":"image/png","sizes":"512x512","purpose":"any"},
+    {"src":"./art/icon-512.png","type":"image/png","sizes":"512x512","purpose":"maskable"}
+  ]
+}

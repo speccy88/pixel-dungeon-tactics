@@ -1,0 +1,49 @@
+// Web task derived from glassesmonkey/shattered-pixel-dungeon-web (GPL-3.0-or-later).
+// 2027-01-01: single-player atlas, release outputs and compiled runtime tests.
+dependencies {
+    implementation project(':core')
+    implementation 'com.github.xpenatan.gdx-teavm:backend-web:1.5.6'
+}
+
+def compilerOutput = layout.buildDirectory.dir('compiler')
+def release = layout.buildDirectory.dir('release/webapp')
+def commit = providers.environmentVariable('GITHUB_SHA').orElse(providers.exec {
+    commandLine 'git', 'rev-parse', '--verify', 'HEAD'
+    ignoreExitValue = true
+}.standardOutput.asText.map { it.trim() ?: 'main' })
+
+tasks.register('webBuild', JavaExec) {
+    group = 'web'
+    description = 'Compile the Java game with gdx-teavm.'
+    dependsOn classes
+    classpath = sourceSets.main.runtimeClasspath
+    mainClass = 'io.github.speccy88.tactics.BuildWeb'
+    workingDir = projectDir
+    maxHeapSize = '2g'
+    inputs.files(sourceSets.main.runtimeClasspath).withPathSensitivity(PathSensitivity.RELATIVE)
+    inputs.dir('src/main/atlas')
+    outputs.dir(compilerOutput)
+    doFirst { delete compilerOutput }
+}
+
+tasks.register('buildWebReleaseBundle', Exec) {
+    group = 'web'
+    description = 'Assemble a relocatable, versioned offline game.'
+    dependsOn webBuild
+    inputs.dir(compilerOutput)
+    inputs.dir('src/main/site')
+    inputs.dir('../licenses')
+    inputs.files('../tools/package.mjs', '../LICENSE', '../NOTICE')
+    inputs.property('commit', commit)
+    outputs.dir(release)
+    workingDir rootDir
+    commandLine 'node', 'tools/package.mjs', commit.get()
+}
+
+tasks.register('testWebReleaseRuntime', Exec) {
+    group = 'verification'
+    dependsOn buildWebReleaseBundle, ':core:replays'
+    workingDir rootDir
+    commandLine 'node', '--test', 'tests/runtime.test.mjs'
+}
+tasks.named('check') { dependsOn testWebReleaseRuntime }
