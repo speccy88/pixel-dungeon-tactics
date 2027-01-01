@@ -13,6 +13,20 @@ const browser=await openBrowser(engine)
 const {page:p,errors}=await mobile(browser,440,956,3)
 const pictures=new Set([7,57,79,80,110,111,112,170,171,224,225,262,264,330,331,336,337,360,368,369,373,374,378,379,380,381,382])
 
+// Exercise export at the stairs and again during an enemy windup. The exported
+// files can be loaded via Manage saves in a different browser for practice.
+async function exportTurn(r) {
+  await tap(p,'menu');await tap(p,':settings');await tap(p,':saves')
+  const download=p.waitForEvent('download')
+  await tap(p,':exportexpedition')
+  const path=shots+'/'+engine+'-boss-'+r.turn+'.json'
+  await (await download).saveAs(path)
+  const file=JSON.parse(await readFile(path,'utf8'))
+  assert.deepEqual(JSON.parse(JSON.parse(file.body).data),r)
+  for(let i=0;i<3;i++)await tap(p,'close')
+  assert.deepEqual(await state(p),r)
+}
+
 async function pinch() {
   const send=(event,id,x)=>p.dispatchEvent('#touch',event,{
     pointerId:id,pointerType:'touch',button:0,buttons:1,clientX:x,clientY:397
@@ -69,6 +83,7 @@ try {
         await p.waitForTimeout(310)
         await p.screenshot({path:shots+'/'+engine+'-'+step+'.png',scale:'css'})
       }
+      if (shots && (step===360 || step===373)) await exportTurn(r)
     } catch(err) {
       console.error({step,row,previous:previous?.turn,turn:r?.turn,message:await p.innerText('#message')})
       throw err

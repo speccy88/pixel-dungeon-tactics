@@ -19,7 +19,7 @@ const surface=$('touch')
 let api, camera, store, catalog, cancelGesture=()=>{}, current, view, raw, slotKey, running=false
 let paused=false, preview=null, looking=false, traveling=0, pendingSeed=0, elapsed=0, since=0
 let cancelDialog, handlers={}, reportTimer, offline='Preparing offline files…'
-let sound=false, motion=true, leaving=false, saveWarning=false, conflict=false
+let sound=false, motion=true, leaving=false, saveWarning=false, conflict=false, interrupted=false
 let registration
 function call(op,a=0,b=0,data='') { return api(op,a,b,data) }
 function read(op,a,b) { return JSON.parse(call(op,a,b)) }
@@ -79,7 +79,7 @@ document.addEventListener('visibilitychange',e=>{
 },true)
 window.addEventListener('blur',()=>{ cancelGesture();interrupt() })
 window.addEventListener('storage',e=>{
-  if (store && !running && !dialog.open && e.key?.startsWith('io.github.speccy88.tactics.')) title()
+  if (store && !interrupted && !running && !dialog.open && e.key?.startsWith('io.github.speccy88.tactics.')) title()
 })
 function resize() {
   cancelGesture()
@@ -559,12 +559,16 @@ function settingsPanel(){
 function exportFile(mode) {
   const text=running && mode===modeOf(current) ? store.wrap(raw,clock()) : store.read(mode)?.raw
   if (!text) return
+  downloadFile(mode,text)
+}
+function downloadFile(mode,text) {
   const url=URL.createObjectURL(new Blob([text],{type:'application/json'}))
   const a=document.createElement('a')
   a.download='tactics-'+mode+'.json'; a.href=url
   document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000)
 }
 function confirmImport(save){
+  if(interrupted) return
   if(!save) {
     show('import','Invalid save','<p>Choose an unmodified Pixel Dungeon Tactics export. Both slots are unchanged.</p>',{},'','Close',savePanel)
     return
@@ -686,14 +690,39 @@ async function install() {
   } catch {offlineStatus('Offline setup unavailable. Play online for now.')}
 }
 window.tacticsFailure=message=>{
-  $('home').hidden=false; $('startup').hidden=false; $('start-buttons').hidden=true
-  $('startup').textContent=message
+  if(interrupted)return
+  interrupted=true
+  clearTimeout(timer)
+  // A lost GL context can arrive over an open dialog, mid-travel, or while
+  // another tab owns the slot. Freeze input and keep an export of this turn.
+  sleepGame()
+  const copy=running && raw ? store.wrap(raw,clock()) : null
+  const mode=copy && modeOf(current)
+  running=false
+  dismiss()
+  $('game').hidden=true
+  $('report').hidden=true
+  $('home').hidden=false; $('start-buttons').hidden=true
+  const startup=$('startup')
+  startup.hidden=false
+  startup.className='recovery'
+  startup.textContent=message
+  const row=document.createElement('div')
+  row.className='row'
+  if(copy) {
+    if(store.failed || conflict) startup.append(' Export this run before reloading.')
+    const save=document.createElement('button')
+    save.className='frame';save.textContent='Export';save.onclick=()=>downloadFile(mode,copy)
+    row.append(save)
+  }
   const reload=document.createElement('button')
   reload.className='gold';reload.textContent='Reload';reload.onclick=()=>location.reload()
-  $('startup').append(reload)
+  row.append(reload)
+  startup.append(row)
 }
 const timer=setTimeout(()=>window.tacticsFailure('Still loading. Check the connection or WebGL support.'),20000)
 window.tacticsReady=(dispatch,paint)=>{
+  interrupted=false
   api=dispatch
   catalog=read('catalog')
   let storage
@@ -710,7 +739,7 @@ window.tacticsReady=(dispatch,paint)=>{
   install()
 }
 $('canvas').addEventListener('webglcontextlost',e=>{
-  e.preventDefault();sleepGame();window.tacticsFailure('Graphics interrupted. Reload to resume.')
+  e.preventDefault();window.tacticsFailure('Graphics interrupted.')
 })
 try {window.main()} catch (err) {
   window.tacticsFailure('Unable to start the game. Check WebGL support.')

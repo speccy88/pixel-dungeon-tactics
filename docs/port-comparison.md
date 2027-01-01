@@ -39,6 +39,8 @@ The rooms and routes differ between the two runs. The measurements demonstrate t
 
 Neither template set a device-width viewport. The browser created a 980 × 2125 virtual layout. The broqdev backing store was 800 × 600 with layout rectangle (24, 712.5, 932, 699), about 409 × 307 on the phone. This used only one third of the height. The glassesmonkey backing store was 980 × 2125 with a full-height rectangle at y = −0.5. Both required precise input. Small text was roughly 7–10 CSS pixels high on the first and 6–9 on the second, estimated visually. Some entry actions were about 30 and 26 pixels high respectively.
 
+A second welcome-screen probe used Playwright WebKit 27.2 on the same loopback setup. The final taps used visual viewport points (215, 558) and (215, 591) respectively, accounting for the virtual layout. The broqdev trials took 3,905, 3,856 and 3,859 ms. The glassesmonkey trials took 357, 355 and 357 ms. Median transfer estimates were 14,648,798 and 4,554,131 bytes. These WebKit figures stop at the first accepted welcome action. Only the Chromium comparison above includes reference-port movement and save recovery.
+
 ## Source inspection
 
 ### broqdev
@@ -83,4 +85,6 @@ Using the same loopback server, subpath, viewport, DPR, fresh contexts and 115 m
 | Movement callback interval p50 / p95 | 16.7 / 16.8 ms | 17 / 18 ms |
 | Movement draw interval p50 / p95 | 16.7 / 16.8 ms | 17 / 19 ms |
 
-The [benchmark](../tests/performance.mjs) uses the title controls to start a separate movement run with seed 42. It clears the opening room and verifies that a tap travels four tiles. The callback sample spans one second. The draw sample counts intervals between callbacks with SpriteBatch submissions during the first 600 ms. These observations cannot measure physical touch latency or display refresh. Browser request accounting varies with preloads and cached responses. The full local offline installation includes 26 verified files, 2,697,188 bytes before HTTP compression.
+The [benchmark](../tests/performance.mjs) uses the title controls to start a separate movement run with seed 42. It clears the opening room and verifies that a tap travels four tiles. The callback sample spans one second. The draw sample counts intervals between callbacks with SpriteBatch submissions during the first 600 ms. These observations cannot measure physical touch latency or display refresh. Browser request accounting varies with preloads and cached responses. The measured bundle included 26 offline files, 2,697,188 bytes before HTTP compression.
+
+On [988b390](https://github.com/speccy88/pixel-dungeon-tactics/tree/988b39058842920e598372e41af4c16c67d3e9dd), three fresh GitHub Pages contexts per engine reached the hero picker in a median 318.2 ms in Chromium and 314 ms in WebKit. The corresponding movement draw intervals were 16.7 / 16.8 and 17 / 19 ms at p50 / p95. [Interruption testing](testing.md#interruptions-and-file-transfer) then led to a separate recovery interface. That revision adds 1,197 uncompressed bytes across JS and CSS.

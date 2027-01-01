@@ -72,9 +72,23 @@ Two extra browser replays passed on the local release in both engines.
 - `node tests/vanguard.mjs webkit` replays the [recorded inputs](../tests/vanguard.csv) through both interruptions, victory and restart. Its 382 checkpoints verify 11 saved fields. It compares the entire save at both reloads. A compass heading means a tap one cell away. An offset such as `@2:3` means two cells right and three down. Playback omits the original decision delays.
 - `node tests/snare.mjs chromium` takes the revised upgrade on seed 42 without Long draw and verifies reach after a fourth-floor reload. Both engines recorded seven three-tile hits on surviving targets and ended in victory on turn 449. Both scripts accept either engine and optional `TARGET` and `EVIDENCE` environment variables.
 
+## Interruptions and file transfer
+
+On [988b390](https://github.com/speccy88/pixel-dungeon-tactics/tree/988b39058842920e598372e41af4c16c67d3e9dd) a forced WebGL context loss in WebKit left the action bar over the reload button. The fix dismisses open dialogs, hides the game, stops turn input and presents **Export** and **Reload**. It retains an export even for a tab that cannot write to its save slot.
+
+| [Recovery](screenshots/recovery.png) | [Continue on turn 163](screenshots/resumed.png) |
+| --- | --- |
+| <img src="screenshots/recovery.png" width="260" alt="Graphics interruption with Export and Reload available"> | <img src="screenshots/resumed.png" width="260" alt="Weaver faces northwest as a burning foe takes aim"> |
+
+The local release passed the following additional tests using the regular title and save controls.
+
+- `node tests/interruption.mjs webkit` starts a Classic save, then plays the Weaver on Expedition seed 42. It switches offline after turn 163 and requests a graphics context loss. The same script with `chromium` terminates the game renderer inside an isolated Playwright test browser and opens a new page in that context. Both restored all 27 game fields including two talents, two burning foes, an aimed attack, guard, cooldown and northwest heading. Both won offline at turn 376, restarted, and preserved Classic and its backup.
+- `node tests/taps.mjs` checks 25 points inside the lime drop tile after zoom, spaced from 7% to 93% on both axes. A tap on an empty tile separates each pair. Across four viewport sizes, both orientations and both engines, 400 taps selected the intended preview and 400 cleared it. Cancel kept the starting state identical. One emulated touch followed by a simulated compatibility click spent one turn in each of eight contexts.
+- `EVIDENCE=build/boss node tests/vanguard.mjs webkit` captures two unmodified exports at the start of floor five and under fire. `node tests/transfer.mjs chromium` imports both in separate fresh tablet contexts, rotates, reloads and plays to victory. Both transfers from WebKit won on turn 479 with 29 HP. Swap the two engine names to test the other direction. These test saves come from accelerated play.
+
 ## Browser protocol
 
-The local release passed 22 JVM tests and 16 runtime tests in each of Chromium and WebKit. The heading test compares eight distinct browser screenshots of the hero on the same tile with animation disabled. It checks that preview cancellation restores the exact pose and reloading returns to the final pose. The rules also test all three heroes in both modes and the original save format without a facing field. The [screenshots](screenshots) show the compiled release in Playwright WebKit at 440 × 956 and 744 × 1133 plus tablet landscape.
+The local release passed 22 JVM tests and 17 runtime tests in each of Chromium and WebKit. The heading test compares eight distinct browser screenshots of the hero on the same tile with animation disabled. It checks that preview cancellation restores the exact pose and reloading returns to the final pose. The rules also test all three heroes in both modes and the original save format without a facing field. The [screenshots](screenshots) show the compiled release in Playwright WebKit at 440 × 956 and 744 × 1133 plus tablet landscape.
 
 Use the commands in the [README](../README.md#build-and-test). Set `TARGET` to a deployed URL, including the final slash, to run the campaign and performance scripts against a remote build. Run the release tests on loopback because they intentionally stage defective and replacement service workers on isolated origins.
 

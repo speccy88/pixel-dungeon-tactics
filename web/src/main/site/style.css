@@ -36,6 +36,9 @@ h1{margin:clamp(12px,4.4svh,56px) 0 0;width:min(92%,55svh,725px);line-height:0;f
 h1 img{width:100%;height:auto}
 .start{width:min(83%,50svh,480px);margin-bottom:clamp(8px,2.5svh,52px);text-align:center;filter:drop-shadow(0 3px 1px #02051c)}
 #startup{font:28px/1 var(--display);padding:20px 0}
+#startup.recovery{padding:14px 12px;background:#070c21f2;border:2px solid var(--gold);clip-path:var(--cut);font-size:clamp(21px,3.1svh,30px)}
+#startup.recovery .row{margin-top:12px}
+#startup.recovery button{width:auto;min-height:48px;font-size:clamp(24px,3.1svh,30px);padding:5px}
 #start-buttons,#modes{display:grid;gap:clamp(8px,1.25svh,16px)}
 #start-buttons{gap:6px}
 .start .gold{width:100%;font-size:clamp(34px,5.2svh,52px);min-height:clamp(60px,8.5svh,92px);padding:8px 8px 10px}

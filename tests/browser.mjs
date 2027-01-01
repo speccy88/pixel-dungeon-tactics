@@ -216,7 +216,9 @@ export async function replay(p,mode,hero,hook=async()=>{},route=mode) {
           assert.deepEqual(diff,[],field+' is different on JVM and TeaVM at '+diff.slice(0,12))
         } else assert.deepEqual(r[field],expected[field])
       }
-      await hook(r,prev,op,i)
+      // A terminated renderer needs a new page in the same storage context.
+      const next=await hook(r,prev,op,i)
+      if(next?.resumeOn) p=next.resumeOn
     } catch (err) {
       console.error({index:i,line,source:prev.p,turn:prev.turn,hp:prev.hp,depth:prev.depth,
         panel:await p.locator('body').innerText().catch(()=>''),camera:await point(p,v).catch(()=>null)})

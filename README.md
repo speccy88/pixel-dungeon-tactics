@@ -22,11 +22,15 @@ This is an unofficial, original single-player game built in Java with libGDX and
 
 Tap an explored tile to travel, or a foe in reach to attack. Hold a tile to inspect it. Drag to pan, pinch to zoom, or use the red edge marker to bring a distant foe into view. Tap the floor counter for a map. Select the skill and a target, check the highlighted area, damage and landing star, then confirm. Cancel is free. Step off red tiles before an enemy attack lands. Waiting recovers two focus and grants one guard. Rations, fire pots and healing tonics are in **Pack**.
 
+All three heroes face the direction they walk or attack. A valid skill preview turns the hero to face the target. Cancel restores the previous pose, and Continue restores the last committed direction.
+
 On desktop, use the mouse and wheel or arrows / WASD to move and attack. Q aims, Enter confirms or descends, Escape cancels, Space waits, I opens the pack, M opens the map and L inspects.
 
 ## Saves and offline play
 
 Each completed turn is written to a mode-specific browser slot with a previous valid backup. **Continue** opens the most recently played active mode. Select a mode directly to resume another slot. **Settings → Manage saves** can export, validate and import individual runs. Only Pixel Dungeon Tactics exports are supported. If the browser blocks storage, export before closing the tab.
+
+If the browser loses its graphics context, the [recovery screen](docs/screenshots/recovery.png) freezes the run. Choose **Reload**, then **Continue**. Use **Export** first if a storage warning appears or you want an extra copy.
 
 Load the page online and check **Settings** for “Ready for offline play”. In Safari, choose Share and Add to Home Screen. An installation can have its own storage, so export first. Open it online once and check offline readiness there too. Closing every game tab lets a verified update activate. Clearing website data or browser eviction can remove both caches and saves.
 
@@ -47,6 +51,8 @@ Additional checks after the build include these commands.
 
 ```sh
 ENGINE=webkit node --test tests/runtime.test.mjs
+node tests/taps.mjs
+node tests/interruption.mjs webkit
 node tests/vanguard.mjs webkit
 node tests/snare.mjs chromium
 npm run matrix
