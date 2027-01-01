@@ -204,7 +204,7 @@ dialog{height:fit-content}
 #forecast{position:absolute;inset:0;pointer-events:none;z-index:2}
 #forecast b{position:absolute;transform:translate(-50%,-70%);font:21px/1 var(--display);color:var(--gold);background:#070d26eb;padding:1px 4px;box-shadow:0 1px 0 1px #cc8f37}
 #find{position:absolute;width:46px;height:46px;transform:translate(-50%,-50%);isolation:isolate;z-index:3;--edge:#ff795d;--inside:#301727f0;padding:4px;gap:0;justify-content:flex-start;color:#ffb295}
-#find span{width:30px;height:30px;background:url(./assets/vault.png) no-repeat 0 0/800% 800%;image-rendering:pixelated}
+#find span{font-size:30px;flex:none;width:1em;height:1em;background:url(./assets/vault.png) no-repeat 0 0/800% auto;image-rendering:pixelated}
 #find svg{position:absolute;height:16px;width:16px;right:1px;top:13px}
 #find:active{transform:translate(-50%,-47%)}
 /* Reserve the same space for aiming as for the four basic actions. */

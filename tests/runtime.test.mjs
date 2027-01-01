@@ -334,6 +334,15 @@ test('a touch retargeted to an edge marker still selects the tile under the fing
   const p=await launch(t,667,375,3)
   const r=await start(p)
   assert.equal(await p.isVisible('#find'),true)
+  const tile=await p.locator('#find span').evaluate(el=>{
+    const css=getComputedStyle(el)
+    return {p:Number(el.parentNode.dataset.cell),width:el.offsetWidth,height:el.offsetHeight,
+      size:css.backgroundSize,offset:css.backgroundPosition.split(' ').map(v=>-parseFloat(v)/el.offsetWidth)}
+  })
+  const index=20+r.enemies.find(e=>e.p===tile.p).type
+  assert.equal(tile.width,tile.height)
+  assert.match(tile.size,/^800%( auto)?$/)
+  assert.deepEqual(tile.offset,[index%8,Math.floor(index/8)])
   const {x,y}=await point(p,r.p+1)
   const opts={pointerId:95,pointerType:'touch',clientX:x,clientY:y,button:0,buttons:1}
   await p.dispatchEvent('#find','pointerdown',opts)

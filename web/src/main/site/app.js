@@ -304,7 +304,8 @@ function markers(){
   }
   finder.style.left='clamp(calc(var(--l) + 27px), '+mx+'px, calc(100% - var(--r) - 27px))'
   finder.style.top=my+'px'
-  finder.firstChild.style.backgroundPosition=(pic%8*100/7)+'% '+(Math.floor(pic/8)*100/7)+'%'
+  // One em is one tile. Appending atlas rows must not shift the monster crop.
+  finder.firstChild.style.backgroundPosition=-(pic%8)+'em '+(-Math.floor(pic/8))+'em'
   finder.lastChild.style.transform='rotate('+Math.atan2(dx,-dy)+'rad)'
   finder.setAttribute('aria-label','Show '+catalog.monsters[e.type]+', '+dist(e.p)+' tiles away')
   finder.onclick=()=>{

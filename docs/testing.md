@@ -31,6 +31,26 @@ The Gradle task `:core:replays` exports action scripts and JVM checkpoints to `c
 
 All 1,500 simulated runs terminated in victory or defeat within the 1,000-turn route budget. These are build viability checks. A routing algorithm with map knowledge cannot estimate a human win rate. Offensive magic on the short-range Vanguard is riskier and the automated Classic Weaver is stronger than the other two. For the 20–40 minute Expedition design target, the reference routes allow roughly 3–6 seconds per turn, including decisions, navigation and inventory. Auto-travel combines steps. Actual human completion time remains unmeasured. The summary reports active play time and excludes background or paused time.
 
+## Hero directions
+
+These are WebKit screenshots of the game at 440 × 956, DPR 3. Each hero clears the two starting enemies on seed 42, then walks back onto the same tile from eight directions. The capture uses reduced motion to keep the background still. Run `node tests/headings.mjs webkit` to repeat the test.
+
+| Hero | N | NE | E | SE | S | SW | W | NW |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Vanguard | ![Vanguard N](screenshots/headings/0-n.png) | ![Vanguard NE](screenshots/headings/0-ne.png) | ![Vanguard E](screenshots/headings/0-e.png) | ![Vanguard SE](screenshots/headings/0-se.png) | ![Vanguard S](screenshots/headings/0-s.png) | ![Vanguard SW](screenshots/headings/0-sw.png) | ![Vanguard W](screenshots/headings/0-w.png) | ![Vanguard NW](screenshots/headings/0-nw.png) |
+| Ranger | ![Ranger N](screenshots/headings/1-n.png) | ![Ranger NE](screenshots/headings/1-ne.png) | ![Ranger E](screenshots/headings/1-e.png) | ![Ranger SE](screenshots/headings/1-se.png) | ![Ranger S](screenshots/headings/1-s.png) | ![Ranger SW](screenshots/headings/1-sw.png) | ![Ranger W](screenshots/headings/1-w.png) | ![Ranger NW](screenshots/headings/1-nw.png) |
+| Weaver | ![Weaver N](screenshots/headings/2-n.png) | ![Weaver NE](screenshots/headings/2-ne.png) | ![Weaver E](screenshots/headings/2-e.png) | ![Weaver SE](screenshots/headings/2-se.png) | ![Weaver S](screenshots/headings/2-s.png) | ![Weaver SW](screenshots/headings/2-sw.png) | ![Weaver W](screenshots/headings/2-w.png) | ![Weaver NW](screenshots/headings/2-nw.png) |
+
+## Live playtests on 1 January 2027
+
+On [c55834c](https://github.com/speccy88/pixel-dungeon-tactics/tree/c55834c7421938321ee2e15ff3b5c3e89e1022c8), a screenshot-guided WebKit session used the live Pages controls on seed 88 with the Weaver. Continue restored turn 195 on floor three after casting Flare. The run ended in [victory](screenshots/seed88.png) at turn 381 with 34/36 health, 62 kills, 51 spells and eight opened chests. Kindling, Shell plate, Quick spark and Sunburst let a [single Flare](screenshots/seed88-flare.png) deal 39 direct damage across the king and two sentries. Active time was 15m 10s, shorter than the design target. This included tool interaction and grouped taps. It was not a timed human run.
+
+The upgrade to [ec44a02](https://github.com/speccy88/pixel-dungeon-tactics/actions/runs/53087038855) waited for two WebKit clients to close. Both save payloads and their backups were identical across activation. A new move in each mode saved the new heading. Classic resumed offline with that heading, and only the current game cache remained.
+
+On that version all 22 public campaign replays passed, 16 Expedition and 6 Classic. The separate four-profile check verified the exact revision link, all 26 cached files by digest, combat, rotation, reload and offline continuation. The live median time to the hero picker in three fresh 430 × 932 contexts at DPR 2 was 307 ms in Chromium and 344 ms in WebKit. The corresponding median draw intervals during movement were 16.7 and 17 ms. See the [loopback protocol](port-comparison.md#tactics-retest) for definitions.
+
+Playing seed 17017 then exposed an offscreen marker that selected the wrong sprite rows after the atlas grew. The [corrected indicator](screenshots/edge.png) now uses square cells independent of the atlas height. The browser regression checks both the sprite coordinates and the tap destination.
+
 ## Browser protocol
 
 The local eight-direction build passed 19 JVM tests and 16 runtime tests in each of Chromium and WebKit. The heading test compares eight distinct browser screenshots of the hero on the same tile with animation disabled. It checks that preview cancellation restores the exact pose and reloading returns to the final pose. The rules also test all three heroes in both modes and the original save format without a facing field. The [screenshots](screenshots) show the compiled release in Playwright WebKit at 440 × 956 and 744 × 1133 plus tablet landscape.
